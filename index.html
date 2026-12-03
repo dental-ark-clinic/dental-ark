@@ -128,7 +128,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .dch .tnc.sel{color:#1e6fb8;background:#e9f2fb}
 .dch .tnc.q{border-inline-start:1px solid #ececec}
 .chwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-@media(max-width:640px){.dch{min-width:600px}}
+@media(max-width:640px){.dch{min-width:560px}}
 </style>
 </head>
 <body>
@@ -234,7 +234,7 @@ function patientsView(q){q=(q||'').toLowerCase();const l=db.patients.filter(p=>!
  return `<div class="row"><input id="q" placeholder="${t('search')}" oninput="filt(this.value)" value="${esc(q)}"><button class="b" style="flex:0 0 auto" onclick="newPatient()">+ ${t('newp')}</button></div><div class="card" id="plist">${plist(l)}</div>`}
 function plist(l){return l.length?l.map(p=>{const x=totals(p);return `<div class="item" onclick="openP('${p.id}')"><div class="who"><div class="av">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}</div></div></div>${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}</div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
 function filt(v){const q=v.toLowerCase();document.getElementById('plist').innerHTML=plist(db.patients.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q)))}
-function openP(id){pid=id;selTooth=null;render()}
+function openP(id){pid=id;selTooth=null;selSurf=null;render()}
 async function newPatient(){const d=await q(sb.from('patients').insert({name:''}).select().single());db.patients.unshift({...d,teeth:{},procs:[],pays:[]});openP(d.id)}
 function patientView(){const p=P(pid),x=totals(p);
  const sel=(l,id,k,v,opts,dis)=>`<select ${dis?'disabled':''} onchange="updR('${l}','${id}','${k}',this.value).then(render)">${opts.map(o=>`<option value="${o[0]}" ${v==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
@@ -243,7 +243,7 @@ function patientView(){const p=P(pid),x=totals(p);
  <div class="card"><h3>${t('info')}</h3><div class="row"><div><label>${t('name')}</label><input value="${esc(p.name)}" onchange="upd('name',this.value)"></div><div><label>${t('age')}</label><input type="number" value="${esc(p.age)}" onchange="upd('age',this.value)"></div></div>
  <div class="row"><div><label>${t('phone')}</label><input type="tel" value="${esc(p.phone)}" onchange="upd('phone',this.value)"></div><div><label>${t('address')}</label><input value="${esc(p.address)}" onchange="upd('address',this.value)"></div></div>
  <label>${t('notes')}</label><textarea rows="2" onchange="upd('notes',this.value)">${esc(p.notes)}</textarea></div>
- <div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div><div class="chwrap">${chart(p)}</div><div class="lbl">${t('lower')}</div><div class="lbl" style="margin-top:6px;font-size:11px">${lang=='ar'?'اضغط على السن أو على سطحه (أعلى/أسفل/يمين/يسار/وسط) لتحديد الحالة':'Tap a tooth or one of its surfaces (top / bottom / sides / centre) to set a condition'}</div>
+ <div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div><div class="chwrap">${chart(p)}</div><div class="lbl">${t('lower')}</div><div class="lbl" style="margin-top:6px;font-size:11px">${lang=='ar'?'اسحب يمين ويسار لرؤية كل الأسنان · اضغط على السن أو على سطحه (أعلى/أسفل/يمين/يسار/وسط) لتحديد الحالة':'Tap a tooth or one of its surfaces (top / bottom / sides / centre) to set a condition'}</div>
  <div class="conds">${selTooth?`<b style="width:100%">${t('tooth')} ${selTooth}${selSurf?' · '+SURFNAME[selSurf]:''}${selSurf?` <button class="b g" style="padding:2px 8px;font-size:11px" onclick="pick(${selTooth},'')">${lang=='ar'?'السن كله':'Whole tooth'}</button>`:''}</b>`+CONDS.map(c=>`<button class="b g" onclick="setCond('${c}')"><span class="sw c-${c}"></span>${t(c)}</button>`).join(''):`<span class="muted">${t('tooth')}…</span>`}</div></div>
  <div class="card"><div class="head"><h3>${t('procs')}</h3>${canProc()?`<button class="b" onclick="addProc()">+ ${t('newproc')}</button>`:''}</div>
  ${p.procs.map(r=>`<div class="pr"><input ${pd} type="number" value="${esc(r.tooth)}" onchange="updR('procs','${r.id}','tooth',this.value)"><select ${pd} onchange="setProc('${r.id}',this.value)">${procOptions(r.catalog_id)}</select><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.price)}" onchange="updR('procs','${r.id}','price',this.value).then(render)">${sel('procs',r.id,'status',r.status,[['todo',t('todo')],['done',t('done')]],!canProc())}${isOwner()?`<button class="b r" onclick="delR('procs','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>
