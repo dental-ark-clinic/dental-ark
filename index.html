@@ -59,7 +59,8 @@ body{overflow-x:hidden}
 :root{--p:#0d5ea8;--pd:#0a3d7c;--teal:#19a7c4;--bg:#eef3f8;--bd:#e3eaf1;--sh:0 1px 2px rgba(10,61,124,.06),0 8px 24px rgba(10,61,124,.07)}
 body{background:radial-gradient(1200px 500px at 100% -10%,#dcecf8 0,transparent 60%),var(--bg);letter-spacing:.1px}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-main>*{max-width:880px;animation:up .35s ease both}main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08s}main>*:nth-child(4){animation-delay:.12s}main>*:nth-child(5){animation-delay:.16s}
+main>*{max-width:880px;animation:up .35s ease both}
+main>*:not(.login){margin-inline:auto!important}main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08s}main>*:nth-child(4){animation-delay:.12s}main>*:nth-child(5){animation-delay:.16s}
 .top{background:linear-gradient(120deg,#08306a 0%,#0d5ea8 60%,#139bbd 100%);border:0;box-shadow:0 4px 18px rgba(8,48,106,.25);padding:10px 18px}
 .logo{color:#fff;font-weight:700;letter-spacing:.3px;font-size:19px}
 .logo img{background:#fff;border-radius:12px;padding:4px 6px;height:42px!important;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -90,13 +91,33 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .login img{display:block;margin:0 auto 6px;height:96px}
 .login h2{text-align:center;margin:0 0 2px;color:var(--pd);font-size:24px}.login .sub{text-align:center;color:var(--mu);font-size:13px;margin-bottom:12px}
 .msg{background:#fdecea;border:1px solid #f5c2be;color:#8a1c14;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+
+/* ---- catalog + anatomical teeth ---- */
+.cr{display:grid;grid-template-columns:1fr 118px 38px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f4f8}
+.cr:last-child{border-bottom:0}
+@media(max-width:560px){.cr{grid-template-columns:1fr 96px 32px;gap:6px}}
+.cathead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cathead h3{margin:0}
+.cbadge{font-size:11px;font-weight:700;color:#0a3d7c;background:#e6f1fa;border-radius:999px;padding:2px 9px}
+.arch{display:flex;justify-content:center;align-items:flex-end;gap:1px;direction:ltr;margin:4px 0}
+.arch.low{align-items:flex-start}
+.tooth{flex:1 1 0;min-width:0;max-width:34px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer;display:block;transition:transform .12s}
+.tooth:hover{transform:translateY(-2px)}
+.tooth svg{display:block;width:100%;height:auto;overflow:visible}
+.tooth .tw path{stroke:#8ba3ae;stroke-width:2.4;stroke-linejoin:round;transition:.15s}
+.tooth .tn{font-family:"Cairo",sans-serif;font-size:15px;font-weight:700;fill:#243642;text-anchor:middle;pointer-events:none}
+.tooth.sel .tw path{stroke:var(--p);stroke-width:5}
+.tooth.sel .tn{fill:var(--pd);font-size:17px}
+.qsep{flex:0 0 7px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--mu)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo"><img src="data:image/jpeg;base64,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" alt="Dental Ark" style="height:38px;width:auto">Dental Ark</div>
 <button onclick="toggleLang()" id="langb"></button><button onclick="exportData()" id="expb"></button><button onclick="logout()" id="outb"></button>
 <span id="who" class="muted"></span></div>
-<nav><button id="n-patients" onclick="go('patients')"></button><button id="n-appts" onclick="go('appts')"></button><button id="n-accounts" onclick="go('accounts')"></button></nav>
+<nav><button id="n-patients" onclick="go('patients')"></button><button id="n-appts" onclick="go('appts')"></button><button id="n-catalog" onclick="go('catalog')"></button><button id="n-accounts" onclick="go('accounts')"></button></nav>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -110,6 +131,7 @@ const T={
  healthy:'سليم',caries:'تسوس',filling:'حشو',crown:'تاج',rct:'علاج عصب',missing:'مفقود',implant:'زرعة',extract:'خلع',
  export:'نسخة احتياطية',confirm:'متأكد؟',upper:'العلوي',lower:'السفلي',newp:'مريض جديد',newa:'موعد جديد',newproc:'إجراء جديد',newpay:'دفعة جديدة',empty:'لا يوجد',lang:'English',visits:'مواعيد المريض',cash:'كاش',card:'فيزا',insta:'انستاباي',day:'حسابات اليوم',
  login:'تسجيل الدخول',email:'الإيميل',password:'كلمة السر',logout:'خروج',bad:'الإيميل أو كلمة السر غير صحيحة',noprofile:'هذا الحساب غير مفعّل. كلّم الدكتور.',err:'حصل خطأ، حاول مرة تانية',loading:'جاري التحميل...',refresh:'تحديث',
+ catalog:'الخدمات',newcat:'خدمة جديدة',chooseProc:'اختر الخدمة',setPrice:'السعر',noPrice:'بدون سعر',catAdd:'إضافة خدمة',catOnlyOwner:'الدكتور فقط يقدر يعدّل الخدمات والأسعار',catOwnerHint:'من هنا تحدد اسم كل خدمة وسعرها. الدكاترة والسكرتارية يختاروا من القائمة بس.',catHint:'الخدمات وأسعارها يحددها الدكتور. اختار الخدمة من القائمة عند تسجيل الإجراء.',
  owner:'المالك',doctorR:'دكتور',secretary:'سكرتارية'},
  en:{patients:'Patients',appts:'Appointments',accounts:'Accounts',search:'Search name or phone',name:'Name',age:'Age',address:'Address',phone:'Phone',notes:'Notes',save:'Save',cancel:'Cancel',del:'Delete',back:'Back',
  info:'Details',chart:'Tooth chart',procs:'Procedures to do',pay:'Payments',tooth:'Tooth',todo:'To do',done:'Done',
@@ -118,12 +140,31 @@ const T={
  healthy:'Healthy',caries:'Caries',filling:'Filling',crown:'Crown',rct:'Root canal',missing:'Missing',implant:'Implant',extract:'Extraction',
  export:'Backup',confirm:'Are you sure?',upper:'Upper',lower:'Lower',newp:'New patient',newa:'New appointment',newproc:'New procedure',newpay:'New payment',empty:'None',lang:'عربي',visits:'Patient appointments',cash:'Cash',card:'Card',insta:'InstaPay',day:'Today accounts',
  login:'Sign in',email:'Email',password:'Password',logout:'Sign out',bad:'Wrong email or password',noprofile:'This account is not active. Ask the doctor.',err:'Something went wrong, try again',loading:'Loading...',refresh:'Refresh',
+ catalog:'Procedures',newcat:'New procedure',chooseProc:'Choose a procedure',setPrice:'Price',noPrice:'No price',catAdd:'Add procedure',catOnlyOwner:'Only the doctor can edit procedures and prices',catOwnerHint:'Set each procedure name and price here. Doctors and the secretary only pick from this list.',catHint:'Procedures and prices are set by the doctor. Pick a procedure from the list when adding a treatment.',
  owner:'Owner',doctorR:'Doctor',secretary:'Secretary'}};
-const IC={patients:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',appts:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',accounts:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>'};
+const IC={patients:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',appts:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',accounts:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>',catalog:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/><circle cx="19" cy="18" r="2.2"/></svg>'};
 const CONDS=['healthy','caries','filling','crown','rct','missing','implant','extract'];
+const CCOL={healthy:'#ffffff',caries:'#f5b041',filling:'#85c1e9',crown:'#f7dc6f',rct:'#bb8fce',missing:'#d6dbde',implant:'#82e0aa',extract:'#ec7063'};
+const TSH={
+ i1:{crown:'M6 56 Q6 50 20 50 Q34 50 34 56 L33 84 Q33 94 20 95 Q7 94 7 84 Z',roots:['M12 52 C10 36 12 20 16 9 Q20 2 24 9 C28 20 30 36 28 52 Z'],num:82},
+ i2:{crown:'M8 56 Q8 51 20 51 Q32 51 32 56 L31 84 Q31 93 20 94 Q9 93 9 84 Z',roots:['M13 52 C11 37 13 21 17 10 Q20 4 23 10 C27 21 29 37 27 52 Z'],num:82},
+ ca:{crown:'M9 56 Q9 50 20 50 Q31 50 31 56 L30 74 Q26 92 20 96 Q14 92 10 74 Z',roots:['M13 52 C11 34 13 18 17 8 Q20 1 23 8 C27 18 29 34 27 52 Z'],num:80},
+ pr:{crown:'M6 56 Q6 50 20 50 Q34 50 34 56 L33 80 Q33 88 26 92 Q20 94 14 92 Q7 88 7 80 Z',roots:['M11 52 C9 38 11 24 15 14 L17 52 Z','M23 52 L25 14 C29 24 31 38 29 52 Z'],num:80},
+ mo:{crown:'M5 56 Q5 50 20 50 Q35 50 35 56 L34 78 Q34 86 27 90 Q20 92 13 90 Q6 86 6 78 Z',roots:['M10 52 C8 40 10 26 14 16 L16 52 Z','M18 52 L19 24 C19.6 19 20.4 19 21 24 L22 52 Z','M24 52 L26 16 C30 26 32 40 30 52 Z'],num:78},
+ ml:{crown:'M5 56 Q5 50 20 50 Q35 50 35 56 L34 78 Q34 86 27 90 Q20 92 13 90 Q6 86 6 78 Z',roots:['M11 52 C9 40 11 28 15 18 L17 52 Z','M23 52 L25 18 C29 28 31 40 29 52 Z'],num:78}
+};
+function toothType(n){const i=n%10;return i==1?'i1':i==2?'i2':i==3?'ca':i<=5?'pr':'mo'}
+function toothSVG(n,c){
+ const up=n<30,sh=TSH[toothType(n)],col=CCOL[c]||'#fff';
+ const flip=up?'':' transform="translate(0,100) scale(1,-1)"';
+ const dash=c=='missing'?' stroke-dasharray="5 4"':'';
+ const op=c=='missing'?' opacity=".55"':'';
+ return `<button class="tooth ${selTooth==n?'sel':''}" onclick="selTooth=${n};render()" title="${n} - ${t(c)}">
+  <svg viewBox="0 0 40 100"><g class="tw" fill="${col}"${op}${dash}${flip}>${sh.roots.map(d=>`<path d="${d}"/>`).join('')}<path d="${sh.crown}"/></g>
+  <text class="tn" x="20" y="${up?sh.num:100-sh.num}">${n}</text></svg></button>`}
 const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 const TBL={procs:'procedures',pays:'payments'};
-let lang=localStorage.da_lang||'ar',view='patients',pid=null,selTooth=null,db={patients:[],appts:[]},me=null,busy=false;
+let lang=localStorage.da_lang||'ar',view='patients',pid=null,selTooth=null,db={patients:[],appts:[],cat:[]},me=null,busy=false;
 function t(k){return T[lang][k]||k}
 function today(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function P(id){return db.patients.find(p=>p.id==id)}
@@ -133,7 +174,8 @@ const isOwner=()=>me&&me.role=='owner',canPay=()=>me&&(me.role=='owner'||me.role
 function fail(e){console.error(e);alert(t('err')+'\n'+(e&&e.message||''))}
 async function q(p){const r=await p;if(r.error){fail(r.error);throw r.error}return r.data}
 async function loadAll(){
- const [pt,pr,pa,ap]=await Promise.all([q(sb.from('patients').select('*').order('created_at',{ascending:false})),q(sb.from('procedures').select('*').order('created_at')),q(sb.from('payments').select('*').order('created_at')),q(sb.from('appointments').select('*').order('date'))]);
+ const [pt,pr,pa,ap,ct]=await Promise.all([q(sb.from('patients').select('*').order('created_at',{ascending:false})),q(sb.from('procedures').select('*').order('created_at')),q(sb.from('payments').select('*').order('created_at')),q(sb.from('appointments').select('*').order('date')),q(sb.from('procedure_catalog').select('*').order('sort_order'))]);
+ db.cat=ct;
  db.patients=pt.map(p=>({...p,teeth:p.teeth||{},procs:pr.filter(x=>x.patient_id==p.id),pays:pa.filter(x=>x.patient_id==p.id)}));
  db.appts=ap.map(a=>({...a,pid:a.patient_id,time:(a.time||'').slice(0,5)}))}
 async function boot(){
@@ -155,8 +197,8 @@ function render(msg){document.documentElement.lang=lang;document.documentElement
  langb.textContent=t('lang');expb.textContent=t('export');outb.textContent=t('logout');
  expb.style.display=isOwner()?'':'none';outb.style.display=me?'':'none';who.textContent=me?(t(me.role=='doctor'?'doctorR':me.role)):'';
  const nav=document.querySelector('nav');nav.style.display=me?'':'none';document.querySelector('.top').style.display=me?'':'none';document.querySelector('main').style.marginInlineStart=me?'':'0';
- ['patients','appts','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none'});
- document.getElementById('app').innerHTML=!me?loginView(msg):(pid?patientView():view=='patients'?patientsView():view=='appts'?apptsView():canPay()?accountsView():patientsView())}
+ ['patients','appts','catalog','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none'});
+ document.getElementById('app').innerHTML=!me?loginView(msg):(pid?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?catalogView():canPay()?accountsView():patientsView())}
 function patientsView(q){q=(q||'').toLowerCase();const l=db.patients.filter(p=>!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q));
  return `<div class="row"><input id="q" placeholder="${t('search')}" oninput="filt(this.value)" value="${esc(q)}"><button class="b" style="flex:0 0 auto" onclick="newPatient()">+ ${t('newp')}</button></div><div class="card" id="plist">${plist(l)}</div>`}
 function plist(l){return l.length?l.map(p=>{const x=totals(p);return `<div class="item" onclick="openP('${p.id}')"><div class="who"><div class="av">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}</div></div></div>${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}</div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
@@ -173,12 +215,12 @@ function patientView(){const p=P(pid),x=totals(p);
  <div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div>${arch(UP,p)}${arch(LO,p)}<div class="lbl">${t('lower')}</div>
  <div class="conds">${selTooth?`<b style="width:100%">${t('tooth')} ${selTooth}</b>`+CONDS.map(c=>`<button class="b g" onclick="setCond('${c}')"><span class="sw c-${c}"></span>${t(c)}</button>`).join(''):`<span class="muted">${t('tooth')}…</span>`}</div></div>
  <div class="card"><div class="head"><h3>${t('procs')}</h3>${canProc()?`<button class="b" onclick="addProc()">+ ${t('newproc')}</button>`:''}</div>
- ${p.procs.map(r=>`<div class="pr"><input ${pd} type="number" value="${esc(r.tooth)}" onchange="updR('procs','${r.id}','tooth',this.value)"><input ${pd} value="${esc(r.proc)}" onchange="updR('procs','${r.id}','proc',this.value)"><input ${pd} type="number" value="${esc(r.price)}" onchange="updR('procs','${r.id}','price',this.value).then(render)">${sel('procs',r.id,'status',r.status,[['todo',t('todo')],['done',t('done')]],!canProc())}${isOwner()?`<button class="b r" onclick="delR('procs','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>
+ ${p.procs.map(r=>`<div class="pr"><input ${pd} type="number" value="${esc(r.tooth)}" onchange="updR('procs','${r.id}','tooth',this.value)"><select ${pd} onchange="setProc('${r.id}',this.value)">${procOptions(r.catalog_id)}</select><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.price)}" onchange="updR('procs','${r.id}','price',this.value).then(render)">${sel('procs',r.id,'status',r.status,[['todo',t('todo')],['done',t('done')]],!canProc())}${isOwner()?`<button class="b r" onclick="delR('procs','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>
  ${canPay()?`<div class="card"><div class="head"><h3>${t('pay')}</h3><button class="b" onclick="addPay()">+ ${t('newpay')}</button></div>
  ${p.pays.map(r=>`<div class="pp"><input ${isOwner()?'':'disabled'} type="date" value="${r.date}" onchange="updR('pays','${r.id}','date',this.value)"><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.amount)}" onchange="updR('pays','${r.id}','amount',this.value).then(render)">${sel('pays',r.id,'method',r.method,[['cash',t('cash')],['card',t('card')],['insta',t('insta')]],!isOwner())}${isOwner()?`<button class="b r" onclick="delR('pays','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}
  <div class="sum"><span>${t('total')}: ${x.tot}</span><span>${t('paid')}: ${x.paid}</span><span style="color:${x.bal>0?'#b3261e':'#14633a'}">${t('balance')}: ${x.bal}</span></div></div>`:''}
  <div class="card"><div class="head"><h3>${t('visits')}</h3><button class="b" onclick="apptForm('${pid}')">+ ${t('newa')}</button></div>${db.appts.filter(a=>a.pid==pid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>`<div class="item"><span><b>${a.time}</b> · ${a.date}</span><span class="muted">${esc(a.doctor)} · ${esc(a.reason)}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
-function arch(l,p){return '<div class="arch">'+l.map(n=>{const c=p.teeth[n]||'healthy';return `<div class="tooth c-${c} ${selTooth==n?'sel':''}" onclick="selTooth=${n};render()"><span>${n}</span></div>`}).join('')+'</div>'}
+function arch(l,p){return '<div class="arch'+(l===LO?' low':'')+'">'+l.map((n,i)=>{const c=p.teeth[n]||'healthy';return (i==8?'<span class="qsep"></span>':'')+toothSVG(n,c)}).join('')+'</div>'}
 async function setCond(c){const p=P(pid);const teeth={...p.teeth};if(c=='healthy')delete teeth[selTooth];else teeth[selTooth]=c;await q(sb.from('patients').update({teeth}).eq('id',pid));p.teeth=teeth;render()}
 async function upd(k,v){await q(sb.from('patients').update({[k]:v}).eq('id',pid));P(pid)[k]=v}
 async function updR(l,id,k,v){const val=(k=='price'||k=='amount')?(+v||0):v;await q(sb.from(TBL[l]).update({[k]:val}).eq('id',id));P(pid)[l].find(r=>r.id==id)[k]=val}
@@ -199,7 +241,36 @@ async function delA(id){if(!confirm(t('confirm')))return;await q(sb.from('appoin
 function accountsView(){let tot=0,paid=0,td=0;db.patients.forEach(p=>{const x=totals(p);tot+=x.tot;paid+=x.paid;p.pays.forEach(r=>{if(r.date==today())td+=+r.amount||0})});
  return `<div class="stats"><div class="stat pri"><span class="muted">${t('day')}</span><b>${td} EGP</b></div><div class="stat"><span class="muted">${t('total')}</span><b>${tot}</b></div><div class="stat"><span class="muted">${t('income')}</span><b>${paid}</b></div><div class="stat"><span class="muted">${t('unpaid')}</span><b style="color:#b3261e">${tot-paid}</b></div></div>
  <div class="card"><h3>${t('balance')}</h3>${db.patients.filter(p=>totals(p).bal>0).map(p=>`<div class="item" onclick="openP('${p.id}')"><span>${esc(p.name)}</span><span class="pill">${totals(p).bal}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
-async function exportData(){const out={exported_at:new Date().toISOString()};for(const n of ['patients','procedures','payments','appointments','profiles','audit_log']){out[n]=await q(sb.from(n).select('*'))}
+
+const CATORDER=['DX','PRE','RES','END','SUR','PRO','IMP','ORT','PER','PED','COS','XR','OTHER'];
+const CATNAME={DX:['تشخيص','Diagnostics'],PRE:['وقائي','Preventive'],RES:['حشو وترميم','Restorative'],END:['علاج عصب','Endodontics'],SUR:['جراحة وخلع','Surgery'],PRO:['تركيبات','Prosthodontics'],IMP:['زراعة','Implants'],ORT:['تقويم','Orthodontics'],PER:['لثة','Periodontics'],PED:['أسنان أطفال','Pedodontics'],COS:['تجميل','Cosmetic'],XR:['أشعة','X-ray'],OTHER:['أخرى','Other']};
+const catName=k=>{const n=CATNAME[k];return n?(lang=='ar'?n[0]:n[1]):k};
+const catLabel=r=>lang=='ar'?(r.name_ar||r.name_en||''):(r.name_en||r.name_ar||'');
+function catGroups(){const g={};db.cat.slice().sort((a,b)=>(a.sort_order-b.sort_order)||(a.name_ar||'').localeCompare(b.name_ar||'')).forEach(r=>{(g[r.category]=g[r.category]||[]).push(r)});return g}
+function procOptions(sel){const g=catGroups();
+ return `<option value="">${t('chooseProc')}</option>`+CATORDER.filter(k=>g[k]&&g[k].length).map(k=>`<optgroup label="${esc(catName(k))}">`+g[k].map(x=>`<option value="${x.id}" ${sel==x.id?'selected':''}>${esc(catLabel(x))}</option>`).join('')+'</optgroup>').join('')}
+async function setProc(id,cid){const c=db.cat.find(x=>x.id==cid)||null;const price=c&&c.price!=null?(+c.price||0):0;
+ await q(sb.from('procedures').update({catalog_id:c?c.id:null,proc:c?(c.name_ar||c.name_en||''):'',price}).eq('id',id));
+ const r=P(pid).procs.find(x=>x.id==id);r.catalog_id=c?c.id:null;r.proc=c?(c.name_ar||c.name_en||''):'';r.price=price;render()}
+function catRow(r){const pr=r.price==null?'':(+r.price||0);
+ if(isOwner())return `<div class="cr"><input value="${esc(r.name_ar)}" onchange="updCat('${r.id}','name_ar',this.value)"><input type="number" placeholder="${t('setPrice')}" value="${pr}" onchange="updCat('${r.id}','price',this.value)"><button class="b r" onclick="delCat('${r.id}')">×</button></div>`;
+ return `<div class="cr"><span>${esc(catLabel(r))}</span><span class="muted" style="text-align:end">${pr===''?t('noPrice'):pr+' EGP'}</span><span></span></div>`}
+function catCard(k,rows){return `<div class="card" data-cat="${k}"><div class="cathead"><h3>${esc(catName(k))}</h3><span class="cbadge">${rows.length}</span></div>
+ ${rows.map(catRow).join('')}
+ ${isOwner()?`<p style="margin:10px 0 0"><button class="b g" onclick="addCat('${k}')">+ ${t('newcat')}</button></p>`:''}</div>`}
+function catalogView(){const g=catGroups();
+ return `<p class="muted" style="margin:0 0 4px">${isOwner()?t('catOwnerHint'):t('catHint')}</p>
+ <div class="row"><input id="cq" placeholder="${t('search')}" oninput="filtCat(this.value)"></div>
+ <div id="catlist">${CATORDER.filter(k=>g[k]&&g[k].length).map(k=>catCard(k,g[k])).join('')||'<div class="card muted">'+t('empty')+'</div>'}</div>`}
+function filtCat(v){const q=(v||'').toLowerCase(),g=catGroups();
+ const hit=k=>g[k].filter(r=>(r.name_ar||'').toLowerCase().includes(q)||(r.name_en||'').toLowerCase().includes(q));
+ const keys=CATORDER.filter(k=>g[k]&&hit(k).length);
+ document.getElementById('catlist').innerHTML=keys.map(k=>catCard(k,hit(k))).join('')||'<div class="card muted">'+t('empty')+'</div>'}
+async function addCat(k){const d=await q(sb.from('procedure_catalog').insert({category:k,name_ar:'',sort_order:(db.cat.filter(x=>x.category==k).reduce((a,x)=>Math.max(a,x.sort_order||0),0))+1}).select().single());db.cat.push(d);render()}
+async function updCat(id,k,v){const val=k=='price'?(v===''?null:(+v||0)):v;await q(sb.from('procedure_catalog').update({[k]:val,updated_at:new Date().toISOString()}).eq('id',id));const r=db.cat.find(x=>x.id==id);if(r)r[k]=val;render()}
+async function delCat(id){if(!confirm(t('confirm')))return;await q(sb.from('procedure_catalog').delete().eq('id',id));db.cat=db.cat.filter(x=>x.id!=id);render()}
+
+async function exportData(){const out={exported_at:new Date().toISOString()};for(const n of ['patients','procedures','procedure_catalog','payments','appointments','profiles','audit_log']){out[n]=await q(sb.from(n).select('*'))}
  const b=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dental-ark-backup-'+today()+'.json';a.click()}
 boot();
 </script>
