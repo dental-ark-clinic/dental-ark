@@ -99,9 +99,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .cathead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .cathead h3{margin:0}
 .cbadge{font-size:11px;font-weight:700;color:#0a3d7c;background:#e6f1fa;border-radius:999px;padding:2px 9px}
-.arch{display:flex;justify-content:center;align-items:flex-end;gap:1px;direction:ltr;margin:4px 0}
+.arch{display:flex;justify-content:center;align-items:flex-end;gap:1px;direction:ltr;margin:2px 0}
 .arch.low{align-items:flex-start}
-.tooth{flex:1 1 0;min-width:0;max-width:34px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer;display:block;transition:transform .12s}
+.arch+.arch{margin-top:16px}
+.tooth{flex:1 1 0;min-width:0;max-width:38px;height:auto!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer;display:block;transition:transform .12s}
 .tooth:hover{transform:translateY(-2px)}
 .tooth svg{display:block;width:100%;height:auto;overflow:visible}
 .tooth .tw path{stroke:#8ba3ae;stroke-width:2.4;stroke-linejoin:round;transition:.15s}
@@ -146,22 +147,22 @@ const IC={patients:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path
 const CONDS=['healthy','caries','filling','crown','rct','missing','implant','extract'];
 const CCOL={healthy:'#ffffff',caries:'#f5b041',filling:'#85c1e9',crown:'#f7dc6f',rct:'#bb8fce',missing:'#d6dbde',implant:'#82e0aa',extract:'#ec7063'};
 const TSH={
- i1:{crown:'M6 56 Q6 50 20 50 Q34 50 34 56 L33 84 Q33 94 20 95 Q7 94 7 84 Z',roots:['M12 52 C10 36 12 20 16 9 Q20 2 24 9 C28 20 30 36 28 52 Z'],num:82},
- i2:{crown:'M8 56 Q8 51 20 51 Q32 51 32 56 L31 84 Q31 93 20 94 Q9 93 9 84 Z',roots:['M13 52 C11 37 13 21 17 10 Q20 4 23 10 C27 21 29 37 27 52 Z'],num:82},
- ca:{crown:'M9 56 Q9 50 20 50 Q31 50 31 56 L30 74 Q26 92 20 96 Q14 92 10 74 Z',roots:['M13 52 C11 34 13 18 17 8 Q20 1 23 8 C27 18 29 34 27 52 Z'],num:80},
- pr:{crown:'M6 56 Q6 50 20 50 Q34 50 34 56 L33 80 Q33 88 26 92 Q20 94 14 92 Q7 88 7 80 Z',roots:['M11 52 C9 38 11 24 15 14 L17 52 Z','M23 52 L25 14 C29 24 31 38 29 52 Z'],num:80},
- mo:{crown:'M5 56 Q5 50 20 50 Q35 50 35 56 L34 78 Q34 86 27 90 Q20 92 13 90 Q6 86 6 78 Z',roots:['M10 52 C8 40 10 26 14 16 L16 52 Z','M18 52 L19 24 C19.6 19 20.4 19 21 24 L22 52 Z','M24 52 L26 16 C30 26 32 40 30 52 Z'],num:78},
- ml:{crown:'M5 56 Q5 50 20 50 Q35 50 35 56 L34 78 Q34 86 27 90 Q20 92 13 90 Q6 86 6 78 Z',roots:['M11 52 C9 40 11 28 15 18 L17 52 Z','M23 52 L25 18 C29 28 31 40 29 52 Z'],num:78}
+ i1:{crown:'M7 30 Q7 24 20 24 Q33 24 33 30 L32 58 Q32 65 20 66 Q8 65 8 58 Z',roots:['M14 26 C13 18 15 10 18 5 Q20 2 22 5 C25 10 27 18 26 26 Z']},
+ i2:{crown:'M9 30 Q9 25 20 25 Q31 25 31 30 L30 58 Q30 64 20 65 Q10 64 10 58 Z',roots:['M15 26 C14 18 16 11 18.5 6 Q20 3 21.5 6 C24 11 26 18 25 26 Z']},
+ ca:{crown:'M10 30 Q10 24 20 24 Q30 24 30 30 L29 48 Q26 60 20 64 Q14 60 11 48 Z',roots:['M15 26 C14 17 16 9 18.5 4 Q20 1 21.5 4 C24 9 26 17 25 26 Z']},
+ pr:{crown:'M7 30 Q7 24 20 24 Q33 24 33 30 L32 54 Q32 60 26 63 Q20 65 14 63 Q8 60 8 54 Z',roots:['M13 26 C12 19 14 12 16.5 7 L18 26 Z','M22 26 L23.5 7 C26 12 28 19 27 26 Z']},
+ mo:{crown:'M6 30 Q6 24 20 24 Q34 24 34 30 L33 52 Q33 59 26 62 Q20 64 14 62 Q7 59 7 52 Z',roots:['M11 26 C10 20 12 13 15 8 L16.5 26 Z','M18.5 26 L19.3 11 C19.7 8 20.3 8 20.7 11 L21.5 26 Z','M23.5 26 L25 8 C28 13 30 20 29 26 Z']},
+ ml:{crown:'M6 30 Q6 24 20 24 Q34 24 34 30 L33 52 Q33 59 26 62 Q20 64 14 62 Q7 59 7 52 Z',roots:['M12 26 C11 20 13 13 16 8 L17.5 26 Z','M22.5 26 L24 8 C27 13 29 20 28 26 Z']}
 };
 function toothType(n){const i=n%10;return i==1?'i1':i==2?'i2':i==3?'ca':i<=5?'pr':'mo'}
 function toothSVG(n,c){
  const up=n<30,sh=TSH[toothType(n)],col=CCOL[c]||'#fff';
- const flip=up?'':' transform="translate(0,100) scale(1,-1)"';
+ const flip=up?'':' transform="translate(0,68) scale(1,-1)"';
  const dash=c=='missing'?' stroke-dasharray="5 4"':'';
  const op=c=='missing'?' opacity=".55"':'';
  return `<button class="tooth ${selTooth==n?'sel':''}" onclick="selTooth=${n};render()" title="${n} - ${t(c)}">
-  <svg viewBox="0 0 40 100"><g class="tw" fill="${col}"${op}${dash}${flip}>${sh.roots.map(d=>`<path d="${d}"/>`).join('')}<path d="${sh.crown}"/></g>
-  <text class="tn" x="20" y="${up?sh.num:100-sh.num}">${n}</text></svg></button>`}
+  <svg viewBox="0 0 40 68"><g class="tw" fill="${col}"${op}${dash}${flip}>${sh.roots.map(d=>`<path d="${d}"/>`).join('')}<path d="${sh.crown}"/></g>
+  <text class="tn" x="20" y="${up?46:22}">${n}</text></svg></button>`}
 const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 const TBL={procs:'procedures',pays:'payments'};
 let lang=localStorage.da_lang||'ar',view='patients',pid=null,selTooth=null,db={patients:[],appts:[],cat:[]},me=null,busy=false;
