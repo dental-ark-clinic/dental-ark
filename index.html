@@ -112,6 +112,23 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .qsep{flex:0 0 7px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--mu)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
+
+.dch{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));direction:ltr;background:#fff;border:1px solid #e8e8e8;border-radius:12px;overflow:hidden;margin:4px 0;max-width:960px}
+.dch .tc{position:relative;cursor:pointer;background:#fff;transition:background .12s;padding:0;line-height:0}
+.dch .tc.q{border-inline-start:1px solid #ececec}
+.dch .tc:hover{background:#fbf7ef}
+.dch .tc.sel{background:#e9f2fb}
+.dch svg{display:block;width:100%;height:auto}
+.dch .ts .o{stroke:#d8c39a;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.dch .tc.sel .ts .o{stroke:#1e6fb8;stroke-width:2.6}
+.dch .to .ol{fill:none;stroke:#d8c39a;stroke-width:1.7}
+.dch .to .sf{stroke:#eadfc8;stroke-width:1}
+.dch .tc.sel .to .ol{stroke:#1e6fb8;stroke-width:2.4}
+.dch .tnc{font-family:Cairo,sans-serif;font-size:11px;font-weight:600;color:#7d8b96;text-align:center;padding:2px 0;background:#fcfcfc;border-block:1px solid #f0f0f0;cursor:pointer;line-height:1.2}
+.dch .tnc.sel{color:#1e6fb8;background:#e9f2fb}
+.dch .tnc.q{border-inline-start:1px solid #ececec}
+.chwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+@media(max-width:640px){.dch{min-width:600px}}
 </style>
 </head>
 <body>
@@ -146,23 +163,36 @@ const T={
 const IC={patients:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',appts:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',accounts:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>',catalog:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/><circle cx="19" cy="18" r="2.2"/></svg>'};
 const CONDS=['healthy','caries','filling','crown','rct','missing','implant','extract'];
 const CCOL={healthy:'#ffffff',caries:'#f5b041',filling:'#85c1e9',crown:'#f7dc6f',rct:'#bb8fce',missing:'#d6dbde',implant:'#82e0aa',extract:'#ec7063'};
-const TSH={
- i1:{crown:'M7 30 Q7 24 20 24 Q33 24 33 30 L32 58 Q32 65 20 66 Q8 65 8 58 Z',roots:['M14 26 C13 18 15 10 18 5 Q20 2 22 5 C25 10 27 18 26 26 Z']},
- i2:{crown:'M9 30 Q9 25 20 25 Q31 25 31 30 L30 58 Q30 64 20 65 Q10 64 10 58 Z',roots:['M15 26 C14 18 16 11 18.5 6 Q20 3 21.5 6 C24 11 26 18 25 26 Z']},
- ca:{crown:'M10 30 Q10 24 20 24 Q30 24 30 30 L29 48 Q26 60 20 64 Q14 60 11 48 Z',roots:['M15 26 C14 17 16 9 18.5 4 Q20 1 21.5 4 C24 9 26 17 25 26 Z']},
- pr:{crown:'M7 30 Q7 24 20 24 Q33 24 33 30 L32 54 Q32 60 26 63 Q20 65 14 63 Q8 60 8 54 Z',roots:['M13 26 C12 19 14 12 16.5 7 L18 26 Z','M22 26 L23.5 7 C26 12 28 19 27 26 Z']},
- mo:{crown:'M6 30 Q6 24 20 24 Q34 24 34 30 L33 52 Q33 59 26 62 Q20 64 14 62 Q7 59 7 52 Z',roots:['M11 26 C10 20 12 13 15 8 L16.5 26 Z','M18.5 26 L19.3 11 C19.7 8 20.3 8 20.7 11 L21.5 26 Z','M23.5 26 L25 8 C28 13 30 20 29 26 Z']},
- ml:{crown:'M6 30 Q6 24 20 24 Q34 24 34 30 L33 52 Q33 59 26 62 Q20 64 14 62 Q7 59 7 52 Z',roots:['M12 26 C11 20 13 13 16 8 L17.5 26 Z','M22.5 26 L24 8 C27 13 29 20 28 26 Z']}
-};
+const TSH={i1:{w:32,n:1},i2:{w:28,n:1},ca:{w:28,n:1},pr:{w:34,n:2},mo:{w:40,n:3},ml:{w:40,n:2}};
 function toothType(n){const i=n%10;return i==1?'i1':i==2?'i2':i==3?'ca':i<=5?'pr':'mo'}
-function toothSVG(n,c){
- const up=n<30,sh=TSH[toothType(n)],col=CCOL[c]||'#fff';
- const flip=up?'':' transform="translate(0,68) scale(1,-1)"';
- const dash=c=='missing'?' stroke-dasharray="5 4"':'';
- const op=c=='missing'?' opacity=".55"':'';
- return `<button class="tooth ${selTooth==n?'sel':''}" onclick="selTooth=${n};render()" title="${n} - ${t(c)}">
-  <svg viewBox="0 0 40 68"><g class="tw" fill="${col}"${op}${dash}${flip}>${sh.roots.map(d=>`<path d="${d}"/>`).join('')}<path d="${sh.crown}"/></g>
-  <text class="tn" x="20" y="${up?46:22}">${n}</text></svg></button>`}
+function tshape(n){const ty=toothType(n);return TSH[ty=='mo'?(n<30?'mo':'ml'):ty]}
+function sideSVG(n,st){
+ const up=n<30,s=tshape(n),cx=30,W=s.w,L=cx-W/2,R=cx+W/2,neck=78,cond=(st&&st.c)||'';
+ const fill=CCOL[cond]||'#fffdf8';
+ const nw=W*0.31;
+ const crown=`M${cx-nw} ${neck} C${cx-nw-2} ${neck+8} ${L} ${neck+16} ${L} ${neck+34} C${L} ${neck+42} ${L+1} 120 ${cx-W*0.30} 122 Q${cx-W*0.16} 119 ${cx-W*0.07} 122 Q${cx} 125 ${cx+W*0.07} 122 Q${cx+W*0.16} 119 ${cx+W*0.30} 122 C${R-1} 120 ${R} ${neck+42} ${R} ${neck+34} C${R} ${neck+16} ${cx+nw+2} ${neck+8} ${cx+nw} ${neck} Z`;
+ const rl=`M${cx-8} ${neck} C${cx-10} ${neck-26} ${cx-7} ${neck-52} ${cx-3} ${neck-66} C${cx-1} ${neck-40} ${cx-1} ${neck-20} ${cx-1} ${neck} Z`;
+ const rr=`M${cx+8} ${neck} C${cx+10} ${neck-26} ${cx+7} ${neck-52} ${cx+3} ${neck-66} C${cx+1} ${neck-40} ${cx+1} ${neck-20} ${cx+1} ${neck} Z`;
+ let roots;
+ if(s.n==1)roots=[`M${cx-6} ${neck} C${cx-8} ${neck-30} ${cx-5} ${neck-58} ${cx} ${neck-70} C${cx+5} ${neck-58} ${cx+8} ${neck-30} ${cx+6} ${neck} Z`];
+ else if(s.n==2)roots=[rl,rr];
+ else roots=[rl,rr,`M${cx-1.6} ${neck} C${cx-1.6} ${neck-24} ${cx-1} ${neck-46} ${cx} ${neck-58} C${cx+1} ${neck-46} ${cx+1.6} ${neck-24} ${cx+1.6} ${neck} Z`];
+ const flip=up?'':' transform="translate(0,132) scale(1,-1)"';
+ const dash=cond=='missing'?' stroke-dasharray="7 5"':'';
+ return `<svg viewBox="0 0 60 132" class="ts"><g${flip} fill="${fill}"${dash}>${roots.map(d=>`<path class="o" d="${d}"/>`).join('')}<path class="o" d="${crown}"/></g></svg>`}
+const SURFNAME={B:'Buccal',M:'Mesial',O:'Occlusal',D:'Distal',L:'Lingual'};
+function topSVG(n,st){
+ const cond=(st&&st.c)||'',sf=(st&&st.s)||{},ty=toothType(n);
+ const sx={i1:.80,i2:.84,ca:.88,pr:.94,mo:1}[ty]||1;
+ const cell=(k,d)=>`<path class="sf" d="${d}" fill="${CCOL[sf[k]||cond]||'#fffdf8'}" onclick="event.stopPropagation();pick(${n},'${k}')"/>`;
+ return `<svg viewBox="0 0 60 60" class="to"><g transform="translate(30,30) scale(${sx},1) translate(-30,-30)">${cell('B','M9 9 H51 L40 20 H20 Z')}${cell('L','M9 51 H51 L40 40 H20 Z')}${cell('M','M9 9 L20 20 V40 L9 51 Z')}${cell('D','M51 9 L40 20 V40 L51 51 Z')}${cell('O','M20 20 H40 V40 H20 Z')}<rect class="ol" x="5" y="5" width="50" height="50" rx="13"/></g></svg>`}
+function pick(n,s){selTooth=n;selSurf=s;render()}
+function chart(p){
+ const st=n=>{const v=p.teeth[n];return !v?{}:(typeof v=='string'?{c:v}:v)};
+ const side=(n,up)=>{const s=st(n);return `<div class="tc${selTooth==n?' sel':''}${n%10==8?' q':''}" onclick="pick(${n},'')">${sideSVG(n,s)}</div>`};
+ const top=n=>{const s=st(n);return `<div class="tc${selTooth==n?' sel':''}${n%10==8?' q':''}">${topSVG(n,s)}</div>`};
+ const num=n=>`<div class="tnc${selTooth==n?' sel':''}${n%10==8?' q':''}" onclick="pick(${n},'')">${n}</div>`;
+ return `<div class="dch">${UP.map(n=>side(n,1)).join('')}${UP.map(top).join('')}${UP.map(num).join('')}${LO.map(top).join('')}${LO.map(n=>side(n,0)).join('')}</div>`}
 const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 const TBL={procs:'procedures',pays:'payments'};
 let lang=localStorage.da_lang||'ar',view='patients',pid=null,selTooth=null,db={patients:[],appts:[],cat:[]},me=null,busy=false;
@@ -213,8 +243,8 @@ function patientView(){const p=P(pid),x=totals(p);
  <div class="card"><h3>${t('info')}</h3><div class="row"><div><label>${t('name')}</label><input value="${esc(p.name)}" onchange="upd('name',this.value)"></div><div><label>${t('age')}</label><input type="number" value="${esc(p.age)}" onchange="upd('age',this.value)"></div></div>
  <div class="row"><div><label>${t('phone')}</label><input type="tel" value="${esc(p.phone)}" onchange="upd('phone',this.value)"></div><div><label>${t('address')}</label><input value="${esc(p.address)}" onchange="upd('address',this.value)"></div></div>
  <label>${t('notes')}</label><textarea rows="2" onchange="upd('notes',this.value)">${esc(p.notes)}</textarea></div>
- <div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div>${arch(UP,p)}${arch(LO,p)}<div class="lbl">${t('lower')}</div>
- <div class="conds">${selTooth?`<b style="width:100%">${t('tooth')} ${selTooth}</b>`+CONDS.map(c=>`<button class="b g" onclick="setCond('${c}')"><span class="sw c-${c}"></span>${t(c)}</button>`).join(''):`<span class="muted">${t('tooth')}…</span>`}</div></div>
+ <div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div><div class="chwrap">${chart(p)}</div><div class="lbl">${t('lower')}</div><div class="lbl" style="margin-top:6px;font-size:11px">${lang=='ar'?'اضغط على السن أو على سطحه (أعلى/أسفل/يمين/يسار/وسط) لتحديد الحالة':'Tap a tooth or one of its surfaces (top / bottom / sides / centre) to set a condition'}</div>
+ <div class="conds">${selTooth?`<b style="width:100%">${t('tooth')} ${selTooth}${selSurf?' · '+SURFNAME[selSurf]:''}${selSurf?` <button class="b g" style="padding:2px 8px;font-size:11px" onclick="pick(${selTooth},'')">${lang=='ar'?'السن كله':'Whole tooth'}</button>`:''}</b>`+CONDS.map(c=>`<button class="b g" onclick="setCond('${c}')"><span class="sw c-${c}"></span>${t(c)}</button>`).join(''):`<span class="muted">${t('tooth')}…</span>`}</div></div>
  <div class="card"><div class="head"><h3>${t('procs')}</h3>${canProc()?`<button class="b" onclick="addProc()">+ ${t('newproc')}</button>`:''}</div>
  ${p.procs.map(r=>`<div class="pr"><input ${pd} type="number" value="${esc(r.tooth)}" onchange="updR('procs','${r.id}','tooth',this.value)"><select ${pd} onchange="setProc('${r.id}',this.value)">${procOptions(r.catalog_id)}</select><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.price)}" onchange="updR('procs','${r.id}','price',this.value).then(render)">${sel('procs',r.id,'status',r.status,[['todo',t('todo')],['done',t('done')]],!canProc())}${isOwner()?`<button class="b r" onclick="delR('procs','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>
  ${canPay()?`<div class="card"><div class="head"><h3>${t('pay')}</h3><button class="b" onclick="addPay()">+ ${t('newpay')}</button></div>
@@ -222,7 +252,12 @@ function patientView(){const p=P(pid),x=totals(p);
  <div class="sum"><span>${t('total')}: ${x.tot}</span><span>${t('paid')}: ${x.paid}</span><span style="color:${x.bal>0?'#b3261e':'#14633a'}">${t('balance')}: ${x.bal}</span></div></div>`:''}
  <div class="card"><div class="head"><h3>${t('visits')}</h3><button class="b" onclick="apptForm('${pid}')">+ ${t('newa')}</button></div>${db.appts.filter(a=>a.pid==pid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>`<div class="item"><span><b>${a.time}</b> · ${a.date}</span><span class="muted">${esc(a.doctor)} · ${esc(a.reason)}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
 function arch(l,p){const h=l.length/2;return [l.slice(0,h),l.slice(h)].map(r=>'<div class="arch">'+r.map(n=>toothSVG(n,p.teeth[n]||'healthy')).join('')+'</div>').join('')}
-async function setCond(c){const p=P(pid);const teeth={...p.teeth};if(c=='healthy')delete teeth[selTooth];else teeth[selTooth]=c;await q(sb.from('patients').update({teeth}).eq('id',pid));p.teeth=teeth;render()}
+async function setCond(c){const p=P(pid),teeth={...p.teeth};if(!selTooth)return;
+ const raw=teeth[selTooth];let cur=(typeof raw=='string')?(raw?{c:raw}:{}):{...(raw||{})};cur.s={...(cur.s||{})};
+ if(selSurf){if(c=='healthy')delete cur.s[selSurf];else cur.s[selSurf]=c}
+ else{if(c=='healthy')delete cur.c;else cur.c=c}
+ if(cur.c||Object.keys(cur.s).length)teeth[selTooth]=cur;else delete teeth[selTooth];
+ await q(sb.from('patients').update({teeth}).eq('id',pid));p.teeth=teeth;render()}
 async function upd(k,v){await q(sb.from('patients').update({[k]:v}).eq('id',pid));P(pid)[k]=v}
 async function updR(l,id,k,v){const val=(k=='price'||k=='amount')?(+v||0):v;await q(sb.from(TBL[l]).update({[k]:val}).eq('id',id));P(pid)[l].find(r=>r.id==id)[k]=val}
 async function delR(l,id){if(!confirm(t('confirm')))return;await q(sb.from(TBL[l]).delete().eq('id',id));const p=P(pid);p[l]=p[l].filter(r=>r.id!=id);render()}
@@ -243,8 +278,8 @@ function accountsView(){let tot=0,paid=0,td=0;db.patients.forEach(p=>{const x=to
  return `<div class="stats"><div class="stat pri"><span class="muted">${t('day')}</span><b>${td} EGP</b></div><div class="stat"><span class="muted">${t('total')}</span><b>${tot}</b></div><div class="stat"><span class="muted">${t('income')}</span><b>${paid}</b></div><div class="stat"><span class="muted">${t('unpaid')}</span><b style="color:#b3261e">${tot-paid}</b></div></div>
  <div class="card"><h3>${t('balance')}</h3>${db.patients.filter(p=>totals(p).bal>0).map(p=>`<div class="item" onclick="openP('${p.id}')"><span>${esc(p.name)}</span><span class="pill">${totals(p).bal}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
 
-const CATORDER=['DX','PRE','RES','END','SUR','PRO','IMP','ORT','PER','PED','COS','XR','OTHER'];
-const CATNAME={DX:['تشخيص','Diagnostics'],PRE:['وقائي','Preventive'],RES:['حشو وترميم','Restorative'],END:['علاج عصب','Endodontics'],SUR:['جراحة وخلع','Surgery'],PRO:['تركيبات','Prosthodontics'],IMP:['زراعة','Implants'],ORT:['تقويم','Orthodontics'],PER:['لثة','Periodontics'],PED:['أسنان أطفال','Pedodontics'],COS:['تجميل','Cosmetic'],XR:['أشعة','X-ray'],OTHER:['أخرى','Other']};
+const CATORDER=['R','E','C','P','I','PE','CO','S','O','D','PD','OTHER'];
+const CATNAME={R:['ترميم','Restoration'],E:['علاج عصب','Endo'],C:['تيجان','Crown'],P:['تركيبات','Prosthesis'],I:['زراعة','Implantation'],PE:['لثة','Perio'],CO:['تجميل','Cosmetics'],S:['جراحة','Surgery'],O:['تقويم','Orthodontics'],D:['تشخيص','Diagnosis'],PD:['أسنان أطفال','Pedo'],OTHER:['أخرى','Other']};
 const catName=k=>{const n=CATNAME[k];return n?(lang=='ar'?n[0]:n[1]):k};
 const catLabel=r=>lang=='ar'?(r.name_ar||r.name_en||''):(r.name_en||r.name_ar||'');
 function catGroups(){const g={};db.cat.slice().sort((a,b)=>(a.sort_order-b.sort_order)||(a.name_ar||'').localeCompare(b.name_ar||'')).forEach(r=>{(g[r.category]=g[r.category]||[]).push(r)});return g}
