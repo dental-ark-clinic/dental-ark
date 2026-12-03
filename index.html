@@ -101,8 +101,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .cbadge{font-size:11px;font-weight:700;color:#0a3d7c;background:#e6f1fa;border-radius:999px;padding:2px 9px}
 .arch{display:flex;justify-content:center;align-items:flex-end;gap:1px;direction:ltr;margin:2px 0}
 .arch.low{align-items:flex-start}
-.arch+.arch{margin-top:16px}
-.tooth{flex:1 1 0;min-width:0;max-width:38px;height:auto!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer;display:block;transition:transform .12s}
+.arch+.arch{margin-top:8px}
+.tooth{flex:1 1 0;min-width:0;max-width:48px;height:auto!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;cursor:pointer;display:block;transition:transform .12s}
 .tooth:hover{transform:translateY(-2px)}
 .tooth svg{display:block;width:100%;height:auto;overflow:visible}
 .tooth .tw path{stroke:#8ba3ae;stroke-width:2.4;stroke-linejoin:round;transition:.15s}
@@ -221,7 +221,7 @@ function patientView(){const p=P(pid),x=totals(p);
  ${p.pays.map(r=>`<div class="pp"><input ${isOwner()?'':'disabled'} type="date" value="${r.date}" onchange="updR('pays','${r.id}','date',this.value)"><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.amount)}" onchange="updR('pays','${r.id}','amount',this.value).then(render)">${sel('pays',r.id,'method',r.method,[['cash',t('cash')],['card',t('card')],['insta',t('insta')]],!isOwner())}${isOwner()?`<button class="b r" onclick="delR('pays','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}
  <div class="sum"><span>${t('total')}: ${x.tot}</span><span>${t('paid')}: ${x.paid}</span><span style="color:${x.bal>0?'#b3261e':'#14633a'}">${t('balance')}: ${x.bal}</span></div></div>`:''}
  <div class="card"><div class="head"><h3>${t('visits')}</h3><button class="b" onclick="apptForm('${pid}')">+ ${t('newa')}</button></div>${db.appts.filter(a=>a.pid==pid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>`<div class="item"><span><b>${a.time}</b> · ${a.date}</span><span class="muted">${esc(a.doctor)} · ${esc(a.reason)}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
-function arch(l,p){return '<div class="arch'+(l===LO?' low':'')+'">'+l.map((n,i)=>{const c=p.teeth[n]||'healthy';return (i==8?'<span class="qsep"></span>':'')+toothSVG(n,c)}).join('')+'</div>'}
+function arch(l,p){const h=l.length/2;return [l.slice(0,h),l.slice(h)].map(r=>'<div class="arch">'+r.map(n=>toothSVG(n,p.teeth[n]||'healthy')).join('')+'</div>').join('')}
 async function setCond(c){const p=P(pid);const teeth={...p.teeth};if(c=='healthy')delete teeth[selTooth];else teeth[selTooth]=c;await q(sb.from('patients').update({teeth}).eq('id',pid));p.teeth=teeth;render()}
 async function upd(k,v){await q(sb.from('patients').update({[k]:v}).eq('id',pid));P(pid)[k]=v}
 async function updR(l,id,k,v){const val=(k=='price'||k=='amount')?(+v||0):v;await q(sb.from(TBL[l]).update({[k]:val}).eq('id',id));P(pid)[l].find(r=>r.id==id)[k]=val}
