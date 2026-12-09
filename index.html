@@ -164,7 +164,7 @@ const T={
  export:'نسخة احتياطية',confirm:'متأكد؟',upper:'العلوي',lower:'السفلي',newp:'مريض جديد',newa:'موعد جديد',newproc:'إجراء جديد',newpay:'دفعة جديدة',empty:'لا يوجد',lang:'English',visits:'مواعيد المريض',cash:'كاش',card:'فيزا',insta:'انستاباي',day:'حسابات اليوم',
  login:'تسجيل الدخول',email:'الإيميل',password:'كلمة السر',logout:'خروج',bad:'الإيميل أو كلمة السر غير صحيحة',noprofile:'هذا الحساب غير مفعّل. كلّم الدكتور.',err:'حصل خطأ، حاول مرة تانية',loading:'جاري التحميل...',refresh:'تحديث',
  catalog:'الخدمات',newcat:'خدمة جديدة',chooseProc:'اختر الخدمة',setPrice:'السعر',noPrice:'بدون سعر',catAdd:'إضافة خدمة',catOnlyOwner:'الدكتور فقط يقدر يعدّل الخدمات والأسعار',catOwnerHint:'من هنا تحدد اسم كل خدمة وسعرها. الدكاترة والسكرتارية يختاروا من القائمة بس.',catHint:'الخدمات وأسعارها يحددها الدكتور. اختار الخدمة من القائمة عند تسجيل الإجراء.',
- owner:'المالك',doctorR:'دكتور',doctor_view:'دكتور (عرض كامل)',secretary:'سكرتارية'},
+ owner:'المالك',doctorR:'دكتور',doctor_view:'دكتور (عرض كامل)',secretary:'استقبال',dob:'تاريخ الميلاد',history:'الحالة / التاريخ المرضي',settled:'الحساب',edita:'تعديل الموعد',amount:'المبلغ',method:'طريقة الدفع',},
  en:{patients:'Patients',appts:'Appointments',accounts:'Accounts',search:'Search name or phone',name:'Name',age:'Age',address:'Address',phone:'Phone',notes:'Notes',save:'Save',cancel:'Cancel',del:'Delete',back:'Back',
  info:'Details',chart:'Tooth chart',procs:'Procedures to do',pay:'Payments',tooth:'Tooth',todo:'To do',done:'Done',
  date:'Date',time:'Time',doctor:'Doctor',patient:'Patient',reason:'Reason',today:'Today',upcoming:'Upcoming',noappt:'No appointments',
@@ -173,7 +173,7 @@ const T={
  export:'Backup',confirm:'Are you sure?',upper:'Upper',lower:'Lower',newp:'New patient',newa:'New appointment',newproc:'New procedure',newpay:'New payment',empty:'None',lang:'عربي',visits:'Patient appointments',cash:'Cash',card:'Card',insta:'InstaPay',day:'Today accounts',
  login:'Sign in',email:'Email',password:'Password',logout:'Sign out',bad:'Wrong email or password',noprofile:'This account is not active. Ask the doctor.',err:'Something went wrong, try again',loading:'Loading...',refresh:'Refresh',
  catalog:'Procedures',newcat:'New procedure',chooseProc:'Choose a procedure',setPrice:'Price',noPrice:'No price',catAdd:'Add procedure',catOnlyOwner:'Only the doctor can edit procedures and prices',catOwnerHint:'Set each procedure name and price here. Doctors and the secretary only pick from this list.',catHint:'Procedures and prices are set by the doctor. Pick a procedure from the list when adding a treatment.',
- owner:'Owner',doctorR:'Doctor',doctor_view:'Doctor (view all)',secretary:'Secretary'}};
+ owner:'Owner',doctorR:'Doctor',doctor_view:'Doctor (view all)',secretary:'Reception',dob:'Date of birth',history:'Medical history',settled:'Account',edita:'Edit appointment',amount:'Amount',method:'Payment method'}};
 const IC={patients:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',appts:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',accounts:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>',catalog:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/><circle cx="19" cy="18" r="2.2"/></svg>'};
 const CONDS=['healthy','caries','filling','crown','rct','missing','implant','extract'];
 const CCOL={healthy:'#ffffff',caries:'#f5b041',filling:'#85c1e9',crown:'#f7dc6f',rct:'#bb8fce',missing:'#d6dbde',implant:'#82e0aa',extract:'#ec7063'};
@@ -214,15 +214,17 @@ function t(k){return T[lang][k]||k}
 function today(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function P(id){return db.patients.find(p=>p.id==id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function totals(p){const tot=p.procs.reduce((a,x)=>a+(+x.price||0),0),paid=p.pays.reduce((a,x)=>a+(+x.amount||0),0);return{tot,paid,bal:tot-paid}}
-const isOwner=()=>me&&me.role=='owner',canPay=()=>me&&(me.role=='owner'||me.role=='secretary'||me.role=='doctor_view'),canAddPay=()=>me&&(me.role=='owner'||me.role=='secretary'),canProc=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view'),canDelA=()=>me&&(me.role=='owner'||me.role=='secretary');
+let ptot={};
+function totals(p){const k=p.id&&ptot[p.id];if(k)return k;const tot=(p.procs||[]).reduce((a,x)=>a+(+x.price||0),0),paid=(p.pays||[]).reduce((a,x)=>a+(+x.amount||0),0);return{tot,paid,bal:tot-paid}}
+const isOwner=()=>me&&me.role=='owner',canPay=()=>me&&(me.role=='owner'||me.role=='secretary'||me.role=='doctor_view'),canAddPay=()=>me&&(me.role=='owner'||me.role=='secretary'),canProc=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view'),canDelA=()=>me&&(me.role=='owner'||me.role=='secretary'),canSeeClinical=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view');
 function fail(e){console.error(e);alert(t('err')+'\n'+(e&&e.message||''))}
 async function q(p){const r=await p;if(r.error){fail(r.error);throw r.error}return r.data}
 async function loadAll(){
  const [pt,pr,pa,ap,ct]=await Promise.all([q(sb.from('patients').select('*').order('created_at',{ascending:false})),q(sb.from('procedures').select('*').order('created_at')),q(sb.from('payments').select('*').order('created_at')),q(sb.from('appointments').select('*').order('date')),q(sb.from('procedure_catalog').select('*').order('sort_order'))]);
  db.cat=ct;
  db.patients=pt.map(p=>({...p,teeth:p.teeth||{},procs:pr.filter(x=>x.patient_id==p.id),pays:pa.filter(x=>x.patient_id==p.id)}));
- db.appts=ap.map(a=>({...a,pid:a.patient_id,time:(a.time||'').slice(0,5)}))}
+ db.appts=ap.map(a=>({...a,pid:a.patient_id,time:(a.time||'').slice(0,5)}));
+ if(!canSeeClinical()){try{const {data}=await sb.rpc('patient_totals');ptot={};(data||[]).forEach(r=>{ptot[r.patient_id]={tot:+r.total||0,paid:+r.paid||0,bal:+r.balance||0}})}catch(e){ptot={}}}}
 async function boot(){
  document.getElementById('app').innerHTML='<div class="mid muted" style="padding:40px">'+t('loading')+'</div>';
  const {data:{session}}=await sb.auth.getSession();
@@ -242,13 +244,13 @@ function render(msg){document.documentElement.lang=lang;document.documentElement
  langb.textContent=t('lang');expb.textContent=t('export');outb.textContent=t('logout');
  expb.style.display=isOwner()?'':'none';outb.style.display=me?'':'none';who.textContent=me?(t(me.role=='doctor'?'doctorR':me.role)):'';
  const nav=document.querySelector('nav');nav.style.display=me?'':'none';document.querySelector('.top').style.display=me?'':'none';document.querySelector('main').style.marginInlineStart=me?'':'0';
- ['patients','appts','catalog','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none'});
- document.getElementById('app').innerHTML=!me?loginView(msg):(pid?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?catalogView():canPay()?accountsView():patientsView())}
+ ['patients','appts','catalog','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none';if(k=='catalog')b.style.display=canSeeClinical()?'':'none'});
+ document.getElementById('app').innerHTML=!me?loginView(msg):(pid?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?(canSeeClinical()?catalogView():patientsView()):canPay()?accountsView():patientsView())}
 function patientsView(q){q=(q||'').toLowerCase();const l=db.patients.filter(p=>!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q));
  return `<div class="row"><input id="q" placeholder="${t('search')}" oninput="filt(this.value)" value="${esc(q)}"><button class="b" style="flex:0 0 auto" onclick="newPatient()">+ ${t('newp')}</button></div><div class="card" id="plist">${plist(l)}</div>`}
 function plist(l){return l.length?l.map(p=>{const x=totals(p);return `<div class="item" onclick="openP('${p.id}')"><div class="who"><div class="av">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}</div></div></div>${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}</div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
 function filt(v){const q=v.toLowerCase();document.getElementById('plist').innerHTML=plist(db.patients.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q)))}
-function openP(id){pid=id;selTooth=null;selSurf=null;render();loadX(id)}
+function openP(id){pid=id;selTooth=null;selSurf=null;render();if(canSeeClinical())loadX(id)}
 async function newPatient(){const d=await q(sb.from('patients').insert({name:''}).select().single());db.patients.unshift({...d,teeth:{},procs:[],pays:[]});openP(d.id)}
 function patientView(){const p=P(pid),x=totals(p);
  const sel=(l,id,k,v,opts,dis)=>`<select ${dis?'disabled':''} onchange="updR('${l}','${id}','${k}',this.value).then(render)">${opts.map(o=>`<option value="${o[0]}" ${v==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
@@ -256,16 +258,18 @@ function patientView(){const p=P(pid),x=totals(p);
  return `<div class="head"><button class="b g" onclick="pid=null;render()">← ${t('back')}</button>${isOwner()?`<button class="b r" onclick="delP()">${t('del')}</button>`:''}</div>
  <div class="card"><h3>${t('info')}</h3><div class="row"><div><label>${t('name')}</label><input value="${esc(p.name)}" onchange="upd('name',this.value)"></div><div><label>${t('age')}</label><input type="number" value="${esc(p.age)}" onchange="upd('age',this.value)"></div></div>
  <div class="row"><div><label>${t('phone')}</label><input type="tel" value="${esc(p.phone)}" onchange="upd('phone',this.value)"></div><div><label>${t('address')}</label><input value="${esc(p.address)}" onchange="upd('address',this.value)"></div></div>
+ <div class="row"><div><label>${t('dob')}</label><input type="date" value="${p.dob||''}" onchange="upd('dob',this.value||null)"></div><div><label>${t('settled')}</label><div class="muted" style="padding-top:10px">${x.bal>0?(t('balance')+': '+x.bal):(lang=='ar'?'مسدد':'Settled')}</div></div></div>
+ <label>${t('history')}</label><textarea rows="2" onchange="upd('history',this.value)">${esc(p.history)}</textarea>
  <label>${t('notes')}</label><textarea rows="2" onchange="upd('notes',this.value)">${esc(p.notes)}</textarea></div>
- <div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div><div class="chwrap">${chart(p)}</div><div class="lbl">${t('lower')}</div><div class="lbl" style="margin-top:6px;font-size:11px">${lang=='ar'?'اسحب يمين ويسار لرؤية كل الأسنان · اضغط على السن أو على سطحه (أعلى/أسفل/يمين/يسار/وسط) لتحديد الحالة':'Tap a tooth or one of its surfaces (top / bottom / sides / centre) to set a condition'}</div>
+ ${canSeeClinical()?`<div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div><div class="chwrap">${chart(p)}</div><div class="lbl">${t('lower')}</div><div class="lbl" style="margin-top:6px;font-size:11px">${lang=='ar'?'اسحب يمين ويسار لرؤية كل الأسنان · اضغط على السن أو على سطحه (أعلى/أسفل/يمين/يسار/وسط) لتحديد الحالة':'Tap a tooth or one of its surfaces (top / bottom / sides / centre) to set a condition'}</div>
  <div class="conds">${selTooth?`<b style="width:100%">${t('tooth')} ${selTooth}${selSurf?' · '+SURFNAME[selSurf]:''}${selSurf?` <button class="b g" style="padding:2px 8px;font-size:11px" onclick="pick(${selTooth},'')">${lang=='ar'?'السن كله':'Whole tooth'}</button>`:''}</b>`+CONDS.map(c=>`<button class="b g" onclick="setCond('${c}')"><span class="sw c-${c}"></span>${t(c)}</button>`).join(''):`<span class="muted">${t('tooth')}…</span>`}</div></div>
  ${xrayCard(pid)}
  <div class="card"><div class="head"><h3>${t('procs')}</h3>${canProc()?`<button class="b" onclick="addProc()">+ ${t('newproc')}</button>`:''}</div>
- ${p.procs.map(r=>`<div class="pr"><input ${pd} type="number" value="${esc(r.tooth)}" onchange="updR('procs','${r.id}','tooth',this.value)"><select ${pd} onchange="setProc('${r.id}',this.value)">${procOptions(r.catalog_id)}</select><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.price)}" onchange="updR('procs','${r.id}','price',this.value).then(render)">${sel('procs',r.id,'status',r.status,[['todo',t('todo')],['done',t('done')]],!canProc())}${isOwner()?`<button class="b r" onclick="delR('procs','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>
- ${canPay()?`<div class="card"><div class="head"><h3>${t('pay')}</h3>${canAddPay()?`<button class="b" onclick="addPay()">+ ${t('newpay')}</button>`:''}</div>
+ ${p.procs.map(r=>`<div class="pr"><input ${pd} type="number" value="${esc(r.tooth)}" onchange="updR('procs','${r.id}','tooth',this.value)"><select ${pd} onchange="setProc('${r.id}',this.value)">${procOptions(r.catalog_id)}</select><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.price)}" onchange="updR('procs','${r.id}','price',this.value).then(render)">${sel('procs',r.id,'status',r.status,[['todo',t('todo')],['done',t('done')]],!canProc())}${isOwner()?`<button class="b r" onclick="delR('procs','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`:''}
+ ${canPay()?`<div class="card"><div class="head"><h3>${t('pay')}</h3>${canAddPay()?`<button class="b" onclick="payForm('${pid}')">+ ${t('newpay')}</button>`:''}</div>
  ${p.pays.map(r=>`<div class="pp"><input ${isOwner()?'':'disabled'} type="date" value="${r.date}" onchange="updR('pays','${r.id}','date',this.value)"><input ${isOwner()?'':'disabled'} type="number" value="${esc(r.amount)}" onchange="updR('pays','${r.id}','amount',this.value).then(render)">${sel('pays',r.id,'method',r.method,[['cash',t('cash')],['card',t('card')],['insta',t('insta')]],!isOwner())}${isOwner()?`<button class="b r" onclick="delR('pays','${r.id}')">×</button>`:'<span></span>'}</div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}
  <div class="sum"><span>${t('total')}: ${x.tot}</span><span>${t('paid')}: ${x.paid}</span><span style="color:${x.bal>0?'#b3261e':'#14633a'}">${t('balance')}: ${x.bal}</span></div></div>`:''}
- <div class="card"><div class="head"><h3>${t('visits')}</h3><button class="b" onclick="apptForm('${pid}')">+ ${t('newa')}</button></div>${db.appts.filter(a=>a.pid==pid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>`<div class="item"><span><b>${a.time}</b> · ${a.date}</span><span class="muted">${esc(a.doctor)} · ${esc(a.reason)}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
+ <div class="card"><div class="head"><h3>${t('visits')}</h3><button class="b" onclick="apptForm('${pid}')">+ ${t('newa')}</button></div>${db.appts.filter(a=>a.pid==pid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>`<div class="item"><span><b>${a.time}</b> · ${a.date}</span><span class="muted">${esc(a.doctor)} · ${esc(a.reason)}</span><span><button class="b g" style="padding:4px 9px" onclick="apptForm('${pid}','${a.id}')">✎</button>${canDelA()?`<button class="b r" style="padding:4px 9px" onclick="delA('${a.id}')">×</button>`:''}</span></div>`).join('')||'<div class="muted">'+t('empty')+'</div>'}</div>`}
 function arch(l,p){const h=l.length/2;return [l.slice(0,h),l.slice(h)].map(r=>'<div class="arch">'+r.map(n=>toothSVG(n,p.teeth[n]||'healthy')).join('')+'</div>').join('')}
 async function setCond(c){const p=P(pid),teeth={...p.teeth};if(!selTooth)return;
  const raw=teeth[selTooth];let cur=(typeof raw=='string')?(raw?{c:raw}:{}):{...(raw||{})};cur.s={...(cur.s||{})};
@@ -279,15 +283,27 @@ async function delR(l,id){if(!confirm(t('confirm')))return;await q(sb.from(TBL[l
 async function delP(){if(!confirm(t('confirm')))return;await q(sb.from('patients').delete().eq('id',pid));db.patients=db.patients.filter(p=>p.id!=pid);db.appts=db.appts.filter(a=>a.pid!=pid);pid=null;render()}
 async function addProc(){const d=await q(sb.from('procedures').insert({patient_id:pid,tooth:selTooth?String(selTooth):'',proc:'',price:0,status:'todo'}).select().single());P(pid).procs.push(d);render()}
 async function addPay(){const d=await q(sb.from('payments').insert({patient_id:pid,date:today(),amount:0,method:'cash'}).select().single());P(pid).pays.push(d);render()}
+function payForm(id){document.getElementById('app').innerHTML=`<div class="card"><h3>${t('newpay')}</h3>
+ <label>${t('date')}</label><input type="date" id="fp_d" value="${today()}">
+ <label>${t('amount')}</label><input type="number" id="fp_a" inputmode="decimal" placeholder="0">
+ <label>${t('method')}</label><select id="fp_m"><option value="cash">${t('cash')}</option><option value="card">${t('card')}</option><option value="insta">${t('insta')}</option></select>
+ <p><button class="b" onclick="savePay()">${t('save')}</button> <button class="b g" onclick="render()">${t('cancel')}</button></p></div>`}
+async function savePay(){const a=parseFloat(fp_a.value);if(isNaN(a)||a<0)return;const d=await q(sb.from('payments').insert({patient_id:pid,date:fp_d.value,amount:a,method:fp_m.value}).select().single());P(pid).pays.push(d);
+ if(!canSeeClinical()){const r=ptot[pid]||{tot:0,paid:0,bal:0};r.paid=r.paid+a;r.bal=r.tot-r.paid;ptot[pid]=r}
+ render()}
 function apptsView(){const td=today(),l=db.appts.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- const row=a=>{const p=P(a.pid);return `<div class="item"><div onclick="openP('${a.pid}')"><b>${a.time}</b> · ${esc(p?p.name:'?')}<div class="muted">${a.date} · ${esc(a.doctor)} · ${esc(a.reason)}</div></div>${canDelA()?`<button class="b r" onclick="delA('${a.id}')">×</button>`:''}</div>`};
+ const row=a=>{const p=P(a.pid);return `<div class="item"><div onclick="openP('${a.pid}')"><b>${a.time}</b> · ${esc(p?p.name:'?')}<div class="muted">${a.date} · ${esc(a.doctor)} · ${esc(a.reason)}</div></div><span><button class="b g" style="padding:4px 9px" onclick="apptForm('','${a.id}')">✎</button>${canDelA()?`<button class="b r" style="padding:4px 9px" onclick="delA('${a.id}')">×</button>`:''}</span></div>`};
  const t1=l.filter(a=>a.date==td),t2=l.filter(a=>a.date>td);
  return `<p><button class="b" onclick="apptForm()">+ ${t('newa')}</button></p><div class="card"><h3>${t('today')}</h3>${t1.map(row).join('')||'<div class="muted">'+t('noappt')+'</div>'}</div><div class="card"><h3>${t('upcoming')}</h3>${t2.map(row).join('')||'<div class="muted">'+t('noappt')+'</div>'}</div>`}
-function apptForm(id){document.getElementById('app').innerHTML=`<div class="card"><h3>${t('newa')}</h3><label>${t('patient')}</label><select id="fa_p">${db.patients.map(p=>`<option value="${p.id}" ${p.id==id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
- <div class="row"><div><label>${t('date')}</label><input type="date" id="fa_d" value="${today()}"></div><div><label>${t('time')}</label><input type="time" id="fa_t" value="12:00"></div></div>
- <label>${t('doctor')}</label><input id="fa_doc" value="${esc(me.name||'')}"><label>${t('reason')}</label><input id="fa_r">
- <p><button class="b" onclick="saveA()">${t('save')}</button> <button class="b g" onclick="render()">${t('cancel')}</button></p></div>`}
-async function saveA(){const p=fa_p.value;if(!p)return;const d=await q(sb.from('appointments').insert({patient_id:p,date:fa_d.value,time:fa_t.value,doctor:fa_doc.value,reason:fa_r.value}).select().single());db.appts.push({...d,pid:p,time:(d.time||'').slice(0,5)});view='appts';pid=null;render()}
+function apptForm(id,aid){const a=aid?db.appts.find(x=>x.id==aid):null;
+ document.getElementById('app').innerHTML=`<div class="card"><h3>${aid?t('edita'):t('newa')}</h3><label>${t('patient')}</label><select id="fa_p">${db.patients.map(p=>`<option value="${p.id}" ${(a?a.pid:id)==p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+ <div class="row"><div><label>${t('date')}</label><input type="date" id="fa_d" value="${a?a.date:today()}"></div><div><label>${t('time')}</label><input type="time" id="fa_t" value="${a?a.time:'12:00'}"></div></div>
+ <label>${t('doctor')}</label><input id="fa_doc" value="${esc(a?a.doctor:(canSeeClinical()?(me.name||''):''))}"><label>${t('reason')}</label><input id="fa_r" value="${esc(a?a.reason:'')}">
+ <p><button class="b" onclick="saveA('${aid||''}')">${t('save')}</button> <button class="b g" onclick="render()">${t('cancel')}</button></p></div>`}
+async function saveA(aid){const p=fa_p.value;if(!p)return;const o={patient_id:p,date:fa_d.value,time:fa_t.value,doctor:fa_doc.value,reason:fa_r.value};
+ if(aid){const d=await q(sb.from('appointments').update(o).eq('id',aid).select().single());const i=db.appts.findIndex(x=>x.id==aid);if(i>=0)db.appts[i]={...d,pid:p,time:(d.time||'').slice(0,5)}}
+ else{const d=await q(sb.from('appointments').insert(o).select().single());db.appts.push({...d,pid:p,time:(d.time||'').slice(0,5)})}
+ view='appts';pid=null;render()}
 async function delA(id){if(!confirm(t('confirm')))return;await q(sb.from('appointments').delete().eq('id',id));db.appts=db.appts.filter(a=>a.id!=id);render()}
 function accountsView(){let tot=0,paid=0,td=0;db.patients.forEach(p=>{const x=totals(p);tot+=x.tot;paid+=x.paid;p.pays.forEach(r=>{if(r.date==today())td+=+r.amount||0})});
  return `<div class="stats"><div class="stat pri"><span class="muted">${t('day')}</span><b>${td} EGP</b></div><div class="stat"><span class="muted">${t('total')}</span><b>${tot}</b></div><div class="stat"><span class="muted">${t('income')}</span><b>${paid}</b></div><div class="stat"><span class="muted">${t('unpaid')}</span><b style="color:#b3261e">${tot-paid}</b></div></div>
