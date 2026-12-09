@@ -1,5 +1,5 @@
-const CACHE = 'dental-ark-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'dental-ark-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -18,6 +18,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // data calls (Supabase, fonts, anything cross-origin) are never cached
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
