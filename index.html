@@ -225,7 +225,7 @@ function chart(p){
 const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 const TBL={procs:'procedures',pays:'payments'};
 let lang=localStorage.da_lang||'ar',view='patients',pid=null,selTooth=null,db={patients:[],appts:[],cat:[]},me=null,busy=false;
-const DOCS=[{id:'b6b98841-d30d-41dc-8bb6-5683d77454bd',ar:'د. مروان الشعراوي',en:'Dr. Marwan El-Shaarawy'},{id:'6c6671d5-e9e5-41dc-a1be-5e49ee4de72d',ar:'د. محمود مجدي',en:'Dr. Mahmoud Magdy'}];
+const DOCS=[{id:'b6b98841-d30d-41dc-8bb6-5683d77454bd',ar:'د. مروان الشعراوي',en:'Dr. Marwan El-Shaarawy'},{id:'6c6671d5-e9e5-41dc-a1be-5e49ee4de72d',ar:'د. محمود مجدي',en:'Dr. Mahmoud Magdy'},{id:'bbc655c7-81b4-4038-b446-7f94c1997fea',ar:'د. منار شعبان',en:'Dr. Manar Shaaban'}];
 const docName=id=>{const d=DOCS.find(x=>x.id==id);return d?(lang=='ar'?d.ar:d.en):''};
 const ST={booked:{k:'st_booked',bg:'#1d6fb8',fg:'#fff'},confirmed:{k:'st_confirmed',bg:'#a9d99b',fg:'#143d0c'},arrived:{k:'st_arrived',bg:'#7b3fa0',fg:'#fff'},ended:{k:'st_ended',bg:'#0b7a35',fg:'#fff'},noanswer:{k:'st_noanswer',bg:'#f2c200',fg:'#3d3000'},rescheduled:{k:'st_rescheduled',bg:'#d81b60',fg:'#fff'},cancelled:{k:'st_cancelled',bg:'#b3261e',fg:'#fff'}};
 const stLabel=k=>ST[k]?t(ST[k].k):'';
@@ -262,7 +262,7 @@ function P(id){return db.patients.find(p=>p.id==id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 let ptot={};
 function totals(p){const k=p.id&&ptot[p.id];if(k)return k;const tot=(p.procs||[]).reduce((a,x)=>a+(+x.price||0),0),paid=(p.pays||[]).reduce((a,x)=>a+(+x.amount||0),0);return{tot,paid,bal:tot-paid}}
-const isOwner=()=>me&&me.role=='owner',canDelP=()=>me&&(me.role=='owner'||me.role=='secretary'),canPay=()=>me&&(me.role=='owner'||me.role=='secretary'||me.role=='doctor_view'),canAddPay=()=>me&&(me.role=='owner'||me.role=='secretary'),canProc=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view'),canDelA=()=>me&&(me.role=='owner'||me.role=='secretary'),canSeeClinical=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view');
+const isOwner=()=>me&&me.role=='owner',canDelP=()=>me&&(me.role=='owner'||me.role=='secretary'),canPay=()=>me&&(me.role=='owner'||me.role=='secretary'||me.role=='doctor_view'||me.role=='doctor'),canAddPay=()=>me&&(me.role=='owner'||me.role=='secretary'),canProc=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view'),canDelA=()=>me&&(me.role=='owner'||me.role=='secretary'),canSeeClinical=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view');
 function fail(e){console.error(e);alert(t('err')+'\n'+(e&&e.message||''))}
 async function q(p){const r=await p;if(r.error){fail(r.error);throw r.error}return r.data}
 async function loadAll(){
