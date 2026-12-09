@@ -294,7 +294,7 @@ function timePicker(id,cur){const s=splitT2(cur);const hh=['<option value="">—
  const pp=`<option value="am" ${s&&s.per==='am'?'selected':''}>${lang=='ar'?'صباحاً':'AM'}</option><option value="pm" ${s&&s.per==='pm'?'selected':''}>${lang=='ar'?'مساءً':'PM'}</option>`;
  return `<span id="${id}" style="display:inline-flex;gap:6px;align-items:center"><select data-r="h" onchange="pickT('${id}')" style="flex:0 0 auto">${hh}</select><select data-r="m" onchange="pickT('${id}')" style="flex:0 0 auto">${mm}</select><select data-r="p" onchange="pickT('${id}')" style="flex:0 0 auto">${pp}</select></span>`}
 function pickT(id){const w=document.getElementById(id);if(!w)return '';const h=w.querySelector('[data-r="h"]').value,m=w.querySelector('[data-r="m"]').value,p=w.querySelector('[data-r="p"]').value;const v=joinT(h,m,p);
- if(id==='d_time')dset('booked_time',v);else if(id==='fa_t2'){const hid=document.getElementById('fa_t');if(hid)hid.value=v}
+ if(id==='d_time'){dset('booked_time',v);const pv=document.getElementById('d_time_prev');if(pv)pv.textContent=fmtTime(v)}else if(id==='fa_t2'){const hid=document.getElementById('fa_t');if(hid)hid.value=v}
  return v}
 function fmtAt(t){try{return new Date(t).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(t||'')}}
 async function loadDelLog(){if(!isOwner()){delLog=null;return}
@@ -343,7 +343,7 @@ function patientView(){const p=pid?P(pid):null;const x=p?totals(p):{tot:0,paid:0
  <div class="row"><div><label>${t('phone')}</label><input type="tel" value="${esc(d.phone)}" oninput="dset('phone',this.value)"></div><div><label>${t('address')}</label><input value="${esc(d.address)}" oninput="dset('address',this.value)"></div></div>
  <div class="row"><div><label>${t('dob')}</label><input type="date" value="${d.dob||''}" onchange="dset('dob',this.value)"></div><div><label>${t('settled')}</label><div class="muted" style="padding-top:10px">${x.bal>0?(t('balance')+': '+x.bal):(lang=='ar'?'مسدد':'Settled')}</div></div></div>
  <div class="row"><div><label>${t('doctor')}</label><select onchange="dset('doctor_id',this.value)">${DOCS.map(o=>`<option value="${o.id}" ${d.doctor_id==o.id?'selected':''}>${lang=='ar'?o.ar:o.en}</option>`).join('')}</select></div><div><label>${t('bookedFor')}</label><input type="date" value="${d.booked_for||''}" onchange="dset('booked_for',this.value)"></div></div>
- <div class="row" style="margin-top:6px"><div><label>${t('bookedTime')}</label>${timePicker('d_time',d.booked_time||'')}</div><div><label>&nbsp;</label><span class="muted" style="font-size:13px">${fmtTime(d.booked_time||'')}</span></div></div>
+ <div class="row" style="margin-top:6px"><div><label>${t('bookedTime')}</label>${timePicker('d_time',d.booked_time||'')}</div><div><label>&nbsp;</label><span class="muted" id="d_time_prev" style="font-size:14px">${fmtTime(d.booked_time||'')}</span></div></div>
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span style="font-size:12px;color:#5b6b7a">${t('status')}</span>${pid?statusBadge((P(pid)||{}).status):statusBadge(d.status)}<span class="muted" style="font-size:11px">${t('statusHint')}</span></div>
  <label>${t('history')}</label><textarea rows="2" oninput="dset('history',this.value)">${esc(d.history)}</textarea>
  <label>${t('notes')}</label><textarea rows="2" oninput="dset('notes',this.value)">${esc(d.notes)}</textarea>
