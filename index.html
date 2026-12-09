@@ -81,6 +81,11 @@ button.b.r{background:#fdecea;color:#b3261e;box-shadow:none}
 input,select,textarea{border-radius:10px;border:1px solid #d3dee8;background:#fbfdff;transition:.15s}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(13,94,168,.12);background:#fff}
 .item{border-radius:12px;padding:12px 10px;transition:.15s;border-bottom:1px solid #f0f4f8}.item:hover{background:#f4f9fd}
+.item.todayrow{background:#e8f2fb;box-shadow:inset 3px 0 0 #1d6fb8}
+.item.todayrow:hover{background:#dcebf9}
+.stsel{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center;text-align-last:center;white-space:nowrap}
+.badge{display:inline-block;background:#b3261e;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle}
+.delrow{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px solid #eef2f6;font-size:13px}
 .av{background:linear-gradient(135deg,#0d5ea8,#19a7c4);color:#fff;box-shadow:0 3px 8px rgba(13,94,168,.3)}
 .pill{background:#fff3e0;color:#a35a00}
 .tooth{border-radius:10px 10px 18px 18px;box-shadow:0 2px 4px rgba(10,61,124,.08);transition:.15s}.tooth:hover{transform:translateY(-2px)}
@@ -164,7 +169,7 @@ const T={
  export:'نسخة احتياطية',confirm:'متأكد؟',upper:'العلوي',lower:'السفلي',newp:'مريض جديد',newa:'موعد جديد',newproc:'إجراء جديد',newpay:'دفعة جديدة',empty:'لا يوجد',lang:'English',visits:'مواعيد المريض',cash:'كاش',card:'فيزا',insta:'انستاباي',day:'حسابات اليوم',
  login:'تسجيل الدخول',email:'الإيميل',password:'كلمة السر',logout:'خروج',bad:'الإيميل أو كلمة السر غير صحيحة',noprofile:'هذا الحساب غير مفعّل. كلّم الدكتور.',err:'حصل خطأ، حاول مرة تانية',loading:'جاري التحميل...',refresh:'تحديث',
  catalog:'الخدمات',newcat:'خدمة جديدة',chooseProc:'اختر الخدمة',setPrice:'السعر',noPrice:'بدون سعر',catAdd:'إضافة خدمة',catOnlyOwner:'الدكتور فقط يقدر يعدّل الخدمات والأسعار',catOwnerHint:'من هنا تحدد اسم كل خدمة وسعرها. الدكاترة والسكرتارية يختاروا من القائمة بس.',catHint:'الخدمات وأسعارها يحددها الدكتور. اختار الخدمة من القائمة عند تسجيل الإجراء.',
- owner:'المالك',doctorR:'دكتور',doctor_view:'دكتور (عرض كامل)',secretary:'استقبال',dob:'تاريخ الميلاد',history:'الحالة / التاريخ المرضي',settled:'الحساب',edita:'تعديل الموعد',amount:'المبلغ',method:'طريقة الدفع',bookedFor:'يوم الحجز',allDocs:'كل الدكاترة',allDays:'كل الأيام',myCases:'حالاتي',unsaved:'تغييرات غير محفوظة',saved:'تم الحفظ',saving:'جاري الحفظ...',saveErr:'مش قادر يحفظ',leaveUnsaved:'في تغييرات مش محفوظة. تحب تخرج من غير حفظ؟',nameReq:'اكتب اسم المريض الأول',},
+ owner:'المالك',doctorR:'دكتور',doctor_view:'دكتور (عرض كامل)',secretary:'استقبال',dob:'تاريخ الميلاد',history:'الحالة / التاريخ المرضي',settled:'الحساب',edita:'تعديل الموعد',amount:'المبلغ',method:'طريقة الدفع',bookedFor:'يوم الحجز',allDocs:'كل الدكاترة',allDays:'كل الأيام',myCases:'حالاتي',unsaved:'تغييرات غير محفوظة',saved:'تم الحفظ',saving:'جاري الحفظ...',saveErr:'مش قادر يحفظ',leaveUnsaved:'في تغييرات مش محفوظة. تحب تخرج من غير حفظ؟',nameReq:'اكتب اسم المريض الأول',status:'حالة الحجز',setStatus:'حدد الحالة',st_booked:'حجز',st_confirmed:'تم التأكيد',st_cancelled:'ملغي',st_noanswer:'ما ردش علينا',st_rescheduled:'ميعاد تاني',todayChip:'اليوم',delConfirm:'هتحذف المريض نهائي؟ الحذف بيتسجل في سجل الحذف باسمك ومش بيرجع.',statusHint:'الحالة بتتغير من قائمة المرضى بضغطة',delLog:'سجل الحذف',delBy:'حذف بواسطة',delNone:'مفيش مرضى متحذفين',delWhen:'وقت الحذف',},
  en:{patients:'Patients',appts:'Appointments',accounts:'Accounts',search:'Search name or phone',name:'Name',age:'Age',address:'Address',phone:'Phone',notes:'Notes',save:'Save',cancel:'Cancel',del:'Delete',back:'Back',
  info:'Details',chart:'Tooth chart',procs:'Procedures to do',pay:'Payments',tooth:'Tooth',todo:'To do',done:'Done',
  date:'Date',time:'Time',doctor:'Doctor',patient:'Patient',reason:'Reason',today:'Today',upcoming:'Upcoming',noappt:'No appointments',
@@ -173,7 +178,7 @@ const T={
  export:'Backup',confirm:'Are you sure?',upper:'Upper',lower:'Lower',newp:'New patient',newa:'New appointment',newproc:'New procedure',newpay:'New payment',empty:'None',lang:'عربي',visits:'Patient appointments',cash:'Cash',card:'Card',insta:'InstaPay',day:'Today accounts',
  login:'Sign in',email:'Email',password:'Password',logout:'Sign out',bad:'Wrong email or password',noprofile:'This account is not active. Ask the doctor.',err:'Something went wrong, try again',loading:'Loading...',refresh:'Refresh',
  catalog:'Procedures',newcat:'New procedure',chooseProc:'Choose a procedure',setPrice:'Price',noPrice:'No price',catAdd:'Add procedure',catOnlyOwner:'Only the doctor can edit procedures and prices',catOwnerHint:'Set each procedure name and price here. Doctors and the secretary only pick from this list.',catHint:'Procedures and prices are set by the doctor. Pick a procedure from the list when adding a treatment.',
- owner:'Owner',doctorR:'Doctor',doctor_view:'Doctor (view all)',secretary:'Reception',dob:'Date of birth',history:'Medical history',settled:'Account',edita:'Edit appointment',amount:'Amount',method:'Payment method',bookedFor:'Booking day',allDocs:'All doctors',allDays:'All days',myCases:'My cases',unsaved:'Unsaved changes',saved:'Saved',saving:'Saving...',saveErr:'Could not save',leaveUnsaved:'You have unsaved changes. Leave without saving?',nameReq:'Enter the patient name first'}};
+ owner:'Owner',doctorR:'Doctor',doctor_view:'Doctor (view all)',secretary:'Reception',dob:'Date of birth',history:'Medical history',settled:'Account',edita:'Edit appointment',amount:'Amount',method:'Payment method',bookedFor:'Booking day',allDocs:'All doctors',allDays:'All days',myCases:'My cases',unsaved:'Unsaved changes',saved:'Saved',saving:'Saving...',saveErr:'Could not save',leaveUnsaved:'You have unsaved changes. Leave without saving?',nameReq:'Enter the patient name first',status:'Booking status',setStatus:'Set status',st_booked:'Booked',st_confirmed:'Confirmed',st_cancelled:'Cancelled',st_noanswer:'No answer',st_rescheduled:'Rescheduled',todayChip:'Today',delConfirm:'Delete this patient permanently? The deletion is recorded in the log with your name and cannot be undone.',statusHint:'Change the status with one tap from the patients list',delLog:'Deletion log',delBy:'Deleted by',delNone:'No deleted patients',delWhen:'Deleted at'}};
 const IC={patients:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',appts:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',accounts:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>',catalog:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/><circle cx="19" cy="18" r="2.2"/></svg>'};
 const CONDS=['healthy','caries','filling','crown','rct','missing','implant','extract'];
 const CCOL={healthy:'#ffffff',caries:'#f5b041',filling:'#85c1e9',crown:'#f7dc6f',rct:'#bb8fce',missing:'#d6dbde',implant:'#82e0aa',extract:'#ec7063'};
@@ -212,6 +217,10 @@ const TBL={procs:'procedures',pays:'payments'};
 let lang=localStorage.da_lang||'ar',view='patients',pid=null,selTooth=null,db={patients:[],appts:[],cat:[]},me=null,busy=false;
 const DOCS=[{id:'b6b98841-d30d-41dc-8bb6-5683d77454bd',ar:'د. مروان الشعراوي',en:'Dr. Marwan El-Shaarawy'},{id:'6c6671d5-e9e5-41dc-a1be-5e49ee4de72d',ar:'د. محمود مجدي',en:'Dr. Mahmoud Magdy'}];
 const docName=id=>{const d=DOCS.find(x=>x.id==id);return d?(lang=='ar'?d.ar:d.en):''};
+const ST={booked:{k:'st_booked',bg:'#1d6fb8',fg:'#fff'},confirmed:{k:'st_confirmed',bg:'#1b7a3d',fg:'#fff'},cancelled:{k:'st_cancelled',bg:'#b3261e',fg:'#fff'},noanswer:{k:'st_noanswer',bg:'#f2c200',fg:'#3d3000'},rescheduled:{k:'st_rescheduled',bg:'#d81b60',fg:'#fff'}};
+const stLabel=k=>ST[k]?t(ST[k].k):'';
+const statusBadge=s=>{const x=ST[s];return x?`<span style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;background:${x.bg};color:${x.fg}">${stLabel(s)}</span>`:''};
+async function setStatus(id,v){const p=P(id);if(!p||!ST[v])return;const prev=p.status;p.status=v;render();const r=await sb.from('patients').update({status:v}).eq('id',id);if(r.error){p.status=prev;fail(r.error);render()}}
 let pflt={doc:'',day:'',init:false};
 let draft=null,dirty=false,newMode=false,saving=false;
 function t(k){return T[lang][k]||k}
@@ -220,7 +229,7 @@ function P(id){return db.patients.find(p=>p.id==id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 let ptot={};
 function totals(p){const k=p.id&&ptot[p.id];if(k)return k;const tot=(p.procs||[]).reduce((a,x)=>a+(+x.price||0),0),paid=(p.pays||[]).reduce((a,x)=>a+(+x.amount||0),0);return{tot,paid,bal:tot-paid}}
-const isOwner=()=>me&&me.role=='owner',canPay=()=>me&&(me.role=='owner'||me.role=='secretary'||me.role=='doctor_view'),canAddPay=()=>me&&(me.role=='owner'||me.role=='secretary'),canProc=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view'),canDelA=()=>me&&(me.role=='owner'||me.role=='secretary'),canSeeClinical=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view');
+const isOwner=()=>me&&me.role=='owner',canDelP=()=>me&&(me.role=='owner'||me.role=='secretary'),canPay=()=>me&&(me.role=='owner'||me.role=='secretary'||me.role=='doctor_view'),canAddPay=()=>me&&(me.role=='owner'||me.role=='secretary'),canProc=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view'),canDelA=()=>me&&(me.role=='owner'||me.role=='secretary'),canSeeClinical=()=>me&&(me.role=='owner'||me.role=='doctor'||me.role=='doctor_view');
 function fail(e){console.error(e);alert(t('err')+'\n'+(e&&e.message||''))}
 async function q(p){const r=await p;if(r.error){fail(r.error);throw r.error}return r.data}
 async function loadAll(){
@@ -228,7 +237,8 @@ async function loadAll(){
  db.cat=ct;
  db.patients=pt.map(p=>({...p,teeth:p.teeth||{},procs:pr.filter(x=>x.patient_id==p.id),pays:pa.filter(x=>x.patient_id==p.id)}));
  db.appts=ap.map(a=>({...a,pid:a.patient_id,time:(a.time||'').slice(0,5)}));
- if(!canSeeClinical()){try{const {data}=await sb.rpc('patient_totals');ptot={};(data||[]).forEach(r=>{ptot[r.patient_id]={tot:+r.total||0,paid:+r.paid||0,bal:+r.balance||0}})}catch(e){ptot={}}}}
+ if(!canSeeClinical()){try{const {data}=await sb.rpc('patient_totals');ptot={};(data||[]).forEach(r=>{ptot[r.patient_id]={tot:+r.total||0,paid:+r.paid||0,bal:+r.balance||0}})}catch(e){ptot={}}}
+ if(isOwner())await loadDelLog()}
 async function boot(){
  document.getElementById('app').innerHTML='<div class="mid muted" style="padding:40px">'+t('loading')+'</div>';
  const {data:{session}}=await sb.auth.getSession();
@@ -251,14 +261,32 @@ function render(msg){document.documentElement.lang=lang;document.documentElement
  const nav=document.querySelector('nav');nav.style.display=me?'':'none';document.querySelector('.top').style.display=me?'':'none';document.querySelector('main').style.marginInlineStart=me?'':'0';
  ['patients','appts','catalog','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid&&!newMode)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none';if(k=='catalog')b.style.display=canSeeClinical()?'':'none'});
  document.getElementById('app').innerHTML=!me?loginView(msg):((pid||newMode)?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?(canSeeClinical()?catalogView():patientsView()):canPay()?accountsView():patientsView())}
-function pfiltered(q){q=(q||'').toLowerCase();return db.patients.filter(p=>(!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q))&&(!pflt.doc||p.doctor_id==pflt.doc)&&(!pflt.day||p.booked_for==pflt.day))}
+function pfiltered(q){q=(q||'').toLowerCase();const td=today();
+ return db.patients.filter(p=>(!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q))&&(!pflt.doc||p.doctor_id==pflt.doc)&&(!pflt.day||p.booked_for==pflt.day))
+ .sort((a,b)=>{const at=a.booked_for===td?0:1,bt=b.booked_for===td?0:1;if(at!=bt)return at-bt;return String(b.created_at||'').localeCompare(String(a.created_at||''))})}
 function patientsView(q){
  const docSel=(me&&(me.role=='owner'||me.role=='secretary'))?`<select id="fdoc" onchange="setFlt('doc',this.value)"><option value="">${t('allDocs')}</option>${DOCS.map(d=>`<option value="${d.id}" ${pflt.doc==d.id?'selected':''}>${lang=='ar'?d.ar:d.en}</option>`).join('')}</select>`:`<span class="muted" style="align-self:center">${esc(docName(me?me.id:''))}</span>`;
- return `<div class="row"><input id="q" placeholder="${t('search')}" oninput="filt(this.value)" value="${esc(q||'')}"><button class="b" style="flex:0 0 auto" onclick="newPatient()">+ ${t('newp')}</button></div>
+ return `${isOwner()?delSection():''}<div class="row"><input id="q" placeholder="${t('search')}" oninput="filt(this.value)" value="${esc(q||'')}"><button class="b" style="flex:0 0 auto" onclick="newPatient()">+ ${t('newp')}</button></div>
  <div class="row" style="margin-top:6px;align-items:center;gap:6px">${docSel}<input type="date" id="fday" value="${pflt.day}" onchange="setFlt('day',this.value)" style="flex:0 0 auto"><button class="b g" style="flex:0 0 auto" onclick="setFlt('day',today())">${t('today')}</button><button class="b g" style="flex:0 0 auto" onclick="setFlt('day','')">${t('allDays')}</button></div>
  <div class="card" id="plist">${plist(pfiltered(q))}</div>`}
 function setFlt(k,v){pflt[k]=v;render()}
-function plist(l){return l.length?l.map(p=>{const x=totals(p);return `<div class="item" onclick="openP('${p.id}')"><div class="who"><div class="av">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}${p.booked_for?' · '+esc(p.booked_for):''}${docName(p.doctor_id)?' · '+esc(docName(p.doctor_id)):''}</div></div></div>${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}</div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
+let delLog=null,delOpen=false;
+function fmtAt(t){try{return new Date(t).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(t||'')}}
+async function loadDelLog(){if(!isOwner()){delLog=null;return}
+ try{const {data}=await sb.from('audit_log').select('id,at,row_id,data,user_id').eq('tbl','patients').eq('action','DELETE').order('at',{ascending:false}).limit(60);delLog=data||[]}catch(e){delLog=[];return}
+ const ids=[...new Set(delLog.map(x=>x.user_id).filter(Boolean))];
+ if(ids.length){try{const {data:pr}=await sb.from('profiles').select('id,full_name').in('id',ids);const m={};(pr||[]).forEach(r=>m[r.id]=r.full_name);delLog.forEach(x=>x.who=m[x.user_id]||'')}catch(e){}}
+}
+function delSection(){const rows=delLog||[];const seen=+localStorage.getItem('da_del_seen_ms')||0;const fresh=rows.filter(x=>Date.parse(x.at)>seen).length;
+ const head=`<div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="toggleDel()"><b style="font-size:14px">${t('delLog')}${fresh?` <span class="badge">${fresh}</span>`:''}</b><span class="muted" style="font-size:12px">${delOpen?'▲':'▼'}</span></div>`;
+ if(!delOpen)return `<div class="card" style="padding:10px 14px;margin-bottom:8px">${head}</div>`;
+ const body=rows.length?rows.map(x=>{const d=x.data||{};return `<div class="delrow"><div><b>${esc(d.name||'—')}</b> <span class="muted">${esc(d.phone||'')}</span></div><div style="text-align:end"><div class="muted">${fmtAt(x.at)}</div>${x.who?`<div class="muted" style="font-size:11px">${t('delBy')}: ${esc(x.who)}</div>`:''}</div></div>`}).join(''):`<div class="muted" style="padding:8px 0">${t('delNone')}</div>`;
+ return `<div class="card" style="padding:10px 14px;margin-bottom:8px">${head}<div style="margin-top:6px">${body}</div></div>`}
+function toggleDel(){delOpen=!delOpen;if(delOpen)localStorage.setItem('da_del_seen_ms',String(Date.now()));render()}
+function plist(l){const td=today();return l.length?l.map(p=>{const x=totals(p);const s=ST[p.status];const isToday=p.booked_for===td;
+ const sel=`<select class="stsel" onclick="event.stopPropagation()" onchange="event.stopPropagation();setStatus('${p.id}',this.value)" style="background:${s?s.bg:'#e5e7eb'};color:${s?s.fg:'#333'}">
+  ${p.status?'':`<option value="" selected>${t('setStatus')}</option>`}${Object.keys(ST).map(k=>`<option value="${k}" ${p.status==k?'selected':''}>${stLabel(k)}</option>`).join('')}</select>`;
+ return `<div class="item${isToday?' todayrow':''}" onclick="openP('${p.id}')"><div class="who"><div class="av">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}${p.booked_for?' · '+esc(p.booked_for):''}${isToday?' · '+t('todayChip'):''}${docName(p.doctor_id)?' · '+esc(docName(p.doctor_id)):''}</div></div></div><div style="display:flex;align-items:center;gap:8px">${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}${sel}</div></div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
 function filt(v){document.getElementById('plist').innerHTML=plist(pfiltered(v))}
 function openP(id){pid=id;newMode=false;selTooth=null;selSurf=null;initDraft();render();if(canSeeClinical())loadX(id)}
 function initDraft(){const p=pid?P(pid):null;draft=p?{name:p.name||'',age:p.age||'',phone:p.phone||'',address:p.address||'',dob:p.dob||'',history:p.history||'',notes:p.notes||'',doctor_id:p.doctor_id||'',booked_for:p.booked_for||''}:null;dirty=false}
@@ -268,6 +296,7 @@ async function saveP(){
  if(!draft||saving)return;
  const st0=document.getElementById('savestate'),btn=document.getElementById('savep');
  const body={name:(draft.name||'').trim(),age:draft.age||null,phone:draft.phone||null,address:draft.address||null,dob:draft.dob||null,history:draft.history||null,notes:draft.notes||null,doctor_id:draft.doctor_id||null,booked_for:draft.booked_for||null};
+ if(newMode)body.status=draft.status||'booked';
  if(!body.name){if(st0){st0.textContent=t('nameReq');st0.style.color='#b3261e'}return}
  saving=true;if(btn)btn.disabled=true;if(st0){st0.textContent=t('saving');st0.style.color='#555'}
  let err=null,data=null;
@@ -280,21 +309,23 @@ async function saveP(){
  initDraft();render();
  const st=document.getElementById('savestate');if(st){st.textContent=t('saved');st.style.color='#14633a'}
 }
-function newPatient(){pid=null;newMode=true;selTooth=null;selSurf=null;dirty=true;const doc=(me&&canSeeClinical())?me.id:(DOCS[0]?DOCS[0].id:null);draft={name:'',age:'',phone:'',address:'',dob:'',history:'',notes:'',doctor_id:doc,booked_for:today()};render()}
+function newPatient(){pid=null;newMode=true;selTooth=null;selSurf=null;dirty=true;const doc=(me&&canSeeClinical())?me.id:(DOCS[0]?DOCS[0].id:null);draft={name:'',age:'',phone:'',address:'',dob:'',history:'',notes:'',doctor_id:doc,booked_for:today(),status:'booked'};render()}
 function patientView(){const p=pid?P(pid):null;const x=p?totals(p):{tot:0,paid:0,bal:0};const d=draft||{};
  const sel=(l,id,k,v,opts,dis)=>`<select ${dis?'disabled':''} onchange="updR('${l}','${id}','${k}',this.value).then(render)">${opts.map(o=>`<option value="${o[0]}" ${v==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
  const pd=!canProc()?'disabled':'',payd=!canAddPay()?'disabled':'';
- return `<div class="head"><button class="b g" onclick="backToList()">← ${t('back')}</button>${(isOwner()&&pid)?`<button class="b r" onclick="delP()">${t('del')}</button>`:''}</div>
+ return `<div class="head"><button class="b g" onclick="backToList()">← ${t('back')}</button>${(canDelP()&&pid)?`<button class="b r" onclick="delP()">${t('del')}</button>`:''}</div>
  <div class="card"><h3>${t('info')}</h3><div class="row"><div><label>${t('name')}</label><input value="${esc(d.name)}" oninput="dset('name',this.value)"></div><div><label>${t('age')}</label><input type="number" value="${esc(d.age)}" oninput="dset('age',this.value)"></div></div>
  <div class="row"><div><label>${t('phone')}</label><input type="tel" value="${esc(d.phone)}" oninput="dset('phone',this.value)"></div><div><label>${t('address')}</label><input value="${esc(d.address)}" oninput="dset('address',this.value)"></div></div>
  <div class="row"><div><label>${t('dob')}</label><input type="date" value="${d.dob||''}" onchange="dset('dob',this.value)"></div><div><label>${t('settled')}</label><div class="muted" style="padding-top:10px">${x.bal>0?(t('balance')+': '+x.bal):(lang=='ar'?'مسدد':'Settled')}</div></div></div>
  <div class="row"><div><label>${t('doctor')}</label><select onchange="dset('doctor_id',this.value)">${DOCS.map(o=>`<option value="${o.id}" ${d.doctor_id==o.id?'selected':''}>${lang=='ar'?o.ar:o.en}</option>`).join('')}</select></div><div><label>${t('bookedFor')}</label><input type="date" value="${d.booked_for||''}" onchange="dset('booked_for',this.value)"></div></div>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span style="font-size:12px;color:#5b6b7a">${t('status')}</span>${pid?statusBadge((P(pid)||{}).status):statusBadge(d.status)}<span class="muted" style="font-size:11px">${t('statusHint')}</span></div>
  <label>${t('history')}</label><textarea rows="2" oninput="dset('history',this.value)">${esc(d.history)}</textarea>
  <label>${t('notes')}</label><textarea rows="2" oninput="dset('notes',this.value)">${esc(d.notes)}</textarea>
  <div style="display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap">
   <button class="b" id="savep" onclick="saveP()" style="min-width:150px;padding:11px 18px">${t('save')}</button>
   <span id="savestate" style="font-size:13px;${dirty?'color:#b26a00':''}">${dirty?t('unsaved'):''}</span>
- </div></div>
+ </div>
+ </div>
  ${(pid&&canSeeClinical())?`<div class="card"><h3>${t('chart')}</h3><div class="lbl">${t('upper')}</div><div class="chwrap">${chart(p)}</div><div class="lbl">${t('lower')}</div><div class="lbl" style="margin-top:6px;font-size:11px">${lang=='ar'?'اسحب يمين ويسار لرؤية كل الأسنان · اضغط على السن أو على سطحه (أعلى/أسفل/يمين/يسار/وسط) لتحديد الحالة':'Tap a tooth or one of its surfaces (top / bottom / sides / centre) to set a condition'}</div>
  <div class="conds">${selTooth?`<b style="width:100%">${t('tooth')} ${selTooth}${selSurf?' · '+SURFNAME[selSurf]:''}${selSurf?` <button class="b g" style="padding:2px 8px;font-size:11px" onclick="pick(${selTooth},'')">${lang=='ar'?'السن كله':'Whole tooth'}</button>`:''}</b>`+CONDS.map(c=>`<button class="b g" onclick="setCond('${c}')"><span class="sw c-${c}"></span>${t(c)}</button>`).join(''):`<span class="muted">${t('tooth')}…</span>`}</div></div>
  ${xrayCard(pid)}
@@ -314,7 +345,7 @@ async function setCond(c){const p=P(pid),teeth={...p.teeth};if(!selTooth)return;
 async function upd(k,v){await q(sb.from('patients').update({[k]:v}).eq('id',pid));P(pid)[k]=v}
 async function updR(l,id,k,v){const val=(k=='price'||k=='amount')?(+v||0):v;await q(sb.from(TBL[l]).update({[k]:val}).eq('id',id));P(pid)[l].find(r=>r.id==id)[k]=val}
 async function delR(l,id){if(!confirm(t('confirm')))return;await q(sb.from(TBL[l]).delete().eq('id',id));const p=P(pid);p[l]=p[l].filter(r=>r.id!=id);render()}
-async function delP(){if(!confirm(t('confirm')))return;await q(sb.from('patients').delete().eq('id',pid));db.patients=db.patients.filter(p=>p.id!=pid);db.appts=db.appts.filter(a=>a.pid!=pid);pid=null;newMode=false;draft=null;dirty=false;render()}
+async function delP(){if(!confirm(t('delConfirm')))return;await q(sb.from('patients').delete().eq('id',pid));db.patients=db.patients.filter(p=>p.id!=pid);db.appts=db.appts.filter(a=>a.pid!=pid);pid=null;newMode=false;draft=null;dirty=false;delOpen=true;await loadDelLog();render()}
 async function addProc(){const d=await q(sb.from('procedures').insert({patient_id:pid,tooth:selTooth?String(selTooth):'',proc:'',price:0,status:'todo'}).select().single());P(pid).procs.push(d);render()}
 async function addPay(){const d=await q(sb.from('payments').insert({patient_id:pid,date:today(),amount:0,method:'cash'}).select().single());P(pid).pays.push(d);render()}
 function payForm(id){document.getElementById('app').innerHTML=`<div class="card"><h3>${t('newpay')}</h3>
