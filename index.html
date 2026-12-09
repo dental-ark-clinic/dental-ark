@@ -90,6 +90,12 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .stlab{display:inline-block;border:1px solid #d5dfe9;background:#f1f5f9;color:#2b3a4a;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sheet{position:fixed;inset:0;background:rgba(8,20,32,.35);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet .box2{background:#fff;border-radius:18px 18px 0 0;padding:16px;width:min(520px,100%);box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+.wheelwrap{display:flex;justify-content:center;gap:4px;position:relative;padding:2px 0}
+.wheel{height:160px;overflow-y:auto;scroll-snap-type:y mandatory;width:86px;text-align:center;scrollbar-width:none}
+.wheel::-webkit-scrollbar{display:none}
+.wheel .wi{height:40px;line-height:40px;scroll-snap-align:center;font-size:16px;color:#7a8896}
+.wheel .wi.on{color:#0a3d7c;font-weight:700}
+.wpad{height:60px}
 .av{background:linear-gradient(135deg,#0d5ea8,#19a7c4);color:#fff;box-shadow:0 3px 8px rgba(13,94,168,.3)}
 .pill{background:#fff3e0;color:#a35a00}
 .tooth{border-radius:10px 10px 18px 18px;box-shadow:0 2px 4px rgba(10,61,124,.08);transition:.15s}.tooth:hover{transform:translateY(-2px)}
@@ -289,13 +295,30 @@ let delLog=null,delOpen=false;
 function splitT2(v){const m=/^(\d{1,2}):(\d{2})/.exec(v||'');if(!m)return null;const h=+m[1],mi=+m[2];if(h>23||mi>59)return null;const per=h>=12?'pm':'am';let h12=h%12;if(h12===0)h12=12;return {h12,mi,per}}
 function joinT(h12,mi,per){if(h12===''||h12==null)return '';let h=parseInt(h12,10)%12;if(per==='pm')h+=12;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
 function fmtTime(v){const s=splitT2(v);if(!s)return '';const per=lang=='ar'?(s.per==='am'?'صباحاً':'مساءً'):(s.per==='am'?'AM':'PM');return s.mi===0?`${s.h12} ${per}`:`${s.h12}:${String(s.mi).padStart(2,'0')} ${per}`}
-function timePicker(id,cur){const s=splitT2(cur);const hh=['<option value="">—</option>'].concat([...Array(12)].map((_,i)=>{const h=i+1;return `<option value="${h}" ${s&&s.h12===h?'selected':''}>${h}</option>`})).join('');
- const mm=[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>`<option value="${m}" ${s&&s.mi===m?'selected':''}>${String(m).padStart(2,'0')}</option>`).join('');
- const pp=`<option value="am" ${s&&s.per==='am'?'selected':''}>${lang=='ar'?'صباحاً':'AM'}</option><option value="pm" ${s&&s.per==='pm'?'selected':''}>${lang=='ar'?'مساءً':'PM'}</option>`;
- return `<span id="${id}" style="display:inline-flex;gap:6px;align-items:center"><select data-r="h" onchange="pickT('${id}')" style="flex:0 0 auto">${hh}</select><select data-r="m" onchange="pickT('${id}')" style="flex:0 0 auto">${mm}</select><select data-r="p" onchange="pickT('${id}')" style="flex:0 0 auto">${pp}</select></span>`}
-function pickT(id){const w=document.getElementById(id);if(!w)return '';const h=w.querySelector('[data-r="h"]').value,m=w.querySelector('[data-r="m"]').value,p=w.querySelector('[data-r="p"]').value;const v=joinT(h,m,p);
- if(id==='d_time'){dset('booked_time',v);const pv=document.getElementById('d_time_prev');if(pv)pv.textContent=fmtTime(v)}else if(id==='fa_t2'){const hid=document.getElementById('fa_t');if(hid)hid.value=v}
- return v}
+let tSheet=null;
+function openTime(mode,cur){const s=splitT2(cur)||{h12:12,mi:0,per:'pm'};tSheet={mode,h12:s.h12,mi:s.mi,per:s.per};paintTimeSheet()}
+function closeTime(){tSheet=null;const el=document.getElementById('tsheet');if(el)el.remove()}
+function paintTimeSheet(){const old=document.getElementById('tsheet');if(old)old.remove();if(!tSheet)return;
+ const hours=[...Array(12)].map((_,i)=>i+1);
+ const mins=[0,5,10,15,20,25,30,35,40,45,50,55];
+ const pers=[['am',lang=='ar'?'صباحاً':'AM'],['pm',lang=='ar'?'مساءً':'PM']];
+ const col=(k,vals,cur,fm)=>`<div class="wheel" data-k="${k}" onscroll="wheelScroll(this)"><div class="wpad"></div>${vals.map(v=>`<div class="wi ${String(v)===String(cur)?'on':''}" data-v="${v}">${fm(v)}</div>`).join('')}<div class="wpad"></div></div>`;
+ const el=document.createElement('div');el.id='tsheet';el.className='sheet';
+ el.innerHTML=`<div class="box2" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">${t('bookedTime')}</b><span class="muted" id="tprev" style="font-size:15px">${fmtTime(joinT(tSheet.h12,tSheet.mi,tSheet.per))}</span></div>
+  <div class="wheelwrap">${col('h12',hours,tSheet.h12,v=>v)}${col('mi',mins,tSheet.mi,v=>String(v).padStart(2,'0'))}${col('per',pers.map(p=>p[0]),tSheet.per,v=>pers.filter(p=>p[0]===v)[0][1])}</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="b g" onclick="closeTime()">${t('cancel')}</button><button class="b" onclick="tDone()">${t('save')}</button></div>
+ </div>`;
+ el.onclick=closeTime;
+ document.body.appendChild(el);
+ [...el.querySelectorAll('.wheel')].forEach(w=>{const on=w.querySelector('.wi.on');const items=[...w.querySelectorAll('.wi')];const i=items.indexOf(on);if(i>=0)w.scrollTop=i*40});}
+function wheelScroll(w){if(!tSheet)return;const k=w.getAttribute('data-k');const items=[...w.querySelectorAll('.wi')];let i=Math.round(w.scrollTop/40);i=Math.max(0,Math.min(items.length-1,i));const it=items[i];if(!it)return;
+ items.forEach(x=>x.classList.remove('on'));it.classList.add('on');
+ const v=it.getAttribute('data-v');if(k==='per')tSheet[k]=v;else tSheet[k]=+v;
+ const pv=document.getElementById('tprev');if(pv)pv.textContent=fmtTime(joinT(tSheet.h12,tSheet.mi,tSheet.per));}
+function tDone(){if(!tSheet)return;const v=joinT(tSheet.h12,tSheet.mi,tSheet.per);const mode=tSheet.mode;closeTime();
+ if(mode==='a'){const h=document.getElementById('fa_t');if(h)h.value=v;const f=document.getElementById('fa_tf');if(f)f.value=fmtTime(v)}
+ else{dset('booked_time',v);const f=document.getElementById('d_timef');if(f)f.value=fmtTime(v)}}
 function fmtAt(t){try{return new Date(t).toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(t||'')}}
 async function loadDelLog(){if(!isOwner()){delLog=null;return}
  try{const {data}=await sb.from('audit_log').select('id,at,row_id,data,user_id').eq('tbl','patients').eq('action','DELETE').order('at',{ascending:false}).limit(60);delLog=data||[]}catch(e){delLog=[];return}
@@ -343,7 +366,7 @@ function patientView(){const p=pid?P(pid):null;const x=p?totals(p):{tot:0,paid:0
  <div class="row"><div><label>${t('phone')}</label><input type="tel" value="${esc(d.phone)}" oninput="dset('phone',this.value)"></div><div><label>${t('address')}</label><input value="${esc(d.address)}" oninput="dset('address',this.value)"></div></div>
  <div class="row"><div><label>${t('dob')}</label><input type="date" value="${d.dob||''}" onchange="dset('dob',this.value)"></div><div><label>${t('settled')}</label><div class="muted" style="padding-top:10px">${x.bal>0?(t('balance')+': '+x.bal):(lang=='ar'?'مسدد':'Settled')}</div></div></div>
  <div class="row"><div><label>${t('doctor')}</label><select onchange="dset('doctor_id',this.value)">${DOCS.map(o=>`<option value="${o.id}" ${d.doctor_id==o.id?'selected':''}>${lang=='ar'?o.ar:o.en}</option>`).join('')}</select></div><div><label>${t('bookedFor')}</label><input type="date" value="${d.booked_for||''}" onchange="dset('booked_for',this.value)"></div></div>
- <div style="margin-top:6px"><label>${t('bookedTime')}</label><div>${timePicker('d_time',d.booked_time||'')}</div><div class="muted" id="d_time_prev" style="font-size:14px;margin-top:6px;white-space:nowrap">${fmtTime(d.booked_time||'')}</div></div>
+ <div class="row" style="margin-top:6px"><div><label>${t('bookedTime')}</label><input readonly id="d_timef" value="${fmtTime(d.booked_time||'')}" placeholder="—" onclick="openTime('d',(draft&&draft.booked_time)||'')" style="cursor:pointer"></div><div></div></div>
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 2px"><span style="font-size:12px;color:#5b6b7a">${t('status')}</span>${pid?statusBadge((P(pid)||{}).status):statusBadge(d.status)}<span class="muted" style="font-size:11px">${t('statusHint')}</span></div>
  <label>${t('history')}</label><textarea rows="2" oninput="dset('history',this.value)">${esc(d.history)}</textarea>
  <label>${t('notes')}</label><textarea rows="2" oninput="dset('notes',this.value)">${esc(d.notes)}</textarea>
@@ -388,7 +411,7 @@ function apptsView(){const td=today(),l=db.appts.slice().sort((a,b)=>(a.date+a.t
  return `<p><button class="b" onclick="apptForm()">+ ${t('newa')}</button></p><div class="card"><h3>${t('today')}</h3>${t1.map(row).join('')||'<div class="muted">'+t('noappt')+'</div>'}</div><div class="card"><h3>${t('upcoming')}</h3>${t2.map(row).join('')||'<div class="muted">'+t('noappt')+'</div>'}</div>`}
 function apptForm(id,aid){const a=aid?db.appts.find(x=>x.id==aid):null;
  document.getElementById('app').innerHTML=`<div class="card"><h3>${aid?t('edita'):t('newa')}</h3><label>${t('patient')}</label><select id="fa_p">${db.patients.map(p=>`<option value="${p.id}" ${(a?a.pid:id)==p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
- <div class="row"><div><label>${t('date')}</label><input type="date" id="fa_d" value="${a?a.date:today()}"></div><div><label>${t('time')}</label>${timePicker('fa_t2',a?a.time:'12:00')}<input type="hidden" id="fa_t" value="${a?a.time:'12:00'}"></div></div>
+ <div class="row"><div><label>${t('date')}</label><input type="date" id="fa_d" value="${a?a.date:today()}"></div><div><label>${t('time')}</label><input readonly id="fa_tf" value="${fmtTime(a?a.time:'12:00')}" onclick="openTime('a',(document.getElementById('fa_t')||{}).value)" style="cursor:pointer"><input type="hidden" id="fa_t" value="${a?a.time:'12:00'}"></div></div>
  <label>${t('doctor')}</label><input id="fa_doc" value="${esc(a?a.doctor:(canSeeClinical()?(me.name||''):''))}"><label>${t('reason')}</label><input id="fa_r" value="${esc(a?a.reason:'')}">
  <p><button class="b" onclick="saveA('${aid||''}')">${t('save')}</button> <button class="b g" onclick="render()">${t('cancel')}</button></p></div>`}
 async function saveA(aid){const p=fa_p.value;if(!p)return;const o={patient_id:p,date:fa_d.value,time:fa_t.value,doctor:fa_doc.value,reason:fa_r.value};
