@@ -87,6 +87,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shad
 .badge{display:inline-block;background:#b3261e;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;vertical-align:middle}
 .delrow{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px solid #eef2f6;font-size:13px}
 .stchip{border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto;white-space:nowrap}
+.stlab{display:inline-block;border:1px solid #d5dfe9;background:#f1f5f9;color:#2b3a4a;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sheet{position:fixed;inset:0;background:rgba(8,20,32,.35);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box2{background:#fff;border-radius:18px 18px 0 0;padding:16px;width:min(520px,100%);box-shadow:0 -6px 30px rgba(0,0,0,.2)}
 .av{background:linear-gradient(135deg,#0d5ea8,#19a7c4);color:#fff;box-shadow:0 3px 8px rgba(13,94,168,.3)}
 .pill{background:#fff3e0;color:#a35a00}
 .tooth{border-radius:10px 10px 18px 18px;box-shadow:0 2px 4px rgba(10,61,124,.08);transition:.15s}.tooth:hover{transform:translateY(-2px)}
@@ -222,6 +225,16 @@ const ST={booked:{k:'st_booked',bg:'#1d6fb8',fg:'#fff'},confirmed:{k:'st_confirm
 const stLabel=k=>ST[k]?t(ST[k].k):'';
 const statusBadge=s=>{const x=ST[s];return x?`<span style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;background:${x.bg};color:${x.fg}">${stLabel(s)}</span>`:''};
 async function setStatus(id,v){const p=P(id);if(!p||!ST[v])return;const prev=p.status;p.status=v;render();const r=await sb.from('patients').update({status:v}).eq('id',id);if(r.error){p.status=prev;fail(r.error);render()}}
+let stMenu=null;
+function openStatus(id){stMenu=id;render()}
+function closeStatus(){stMenu=null;render()}
+function pickStatus(k){const id=stMenu;stMenu=null;if(id)setStatus(id,k);else render()}
+function statusMenu(){if(!stMenu)return '';const p=P(stMenu);if(!p)return '';
+ return `<div class="sheet" onclick="closeStatus()"><div class="box2" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14px">${esc(p.name||'')}</b><span class="muted" style="font-size:12px">${t('status')}</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">${Object.keys(ST).map(k=>`<button class="stchip" style="background:${ST[k].bg};color:${ST[k].fg};${p.status==k?'box-shadow:0 0 0 3px #0a3d7c':''}" onclick="pickStatus('${k}')">${stLabel(k)}</button>`).join('')}</div>
+  <div style="margin-top:14px;text-align:end"><button class="b g" onclick="closeStatus()">${t('back')}</button></div>
+ </div></div>`}
 let pflt={doc:'',day:'',status:'',init:false};
 let draft=null,dirty=false,newMode=false,saving=false;
 function t(k){return T[lang][k]||k}
@@ -261,7 +274,7 @@ function render(msg){document.documentElement.lang=lang;document.documentElement
  expb.style.display=isOwner()?'':'none';outb.style.display=me?'':'none';who.textContent=me?(t(me.role=='doctor'?'doctorR':me.role)):'';
  const nav=document.querySelector('nav');nav.style.display=me?'':'none';document.querySelector('.top').style.display=me?'':'none';document.querySelector('main').style.marginInlineStart=me?'':'0';
  ['patients','appts','catalog','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid&&!newMode)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none';if(k=='catalog')b.style.display=canSeeClinical()?'':'none'});
- document.getElementById('app').innerHTML=!me?loginView(msg):((pid||newMode)?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?(canSeeClinical()?catalogView():patientsView()):canPay()?accountsView():patientsView())}
+ document.getElementById('app').innerHTML=(!me?loginView(msg):((pid||newMode)?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?(canSeeClinical()?catalogView():patientsView()):canPay()?accountsView():patientsView()))+statusMenu()}
 function pfiltered(q){q=(q||'').toLowerCase();const td=today();
  return db.patients.filter(p=>(!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q))&&(!pflt.doc||p.doctor_id==pflt.doc)&&(!pflt.day||p.booked_for==pflt.day)&&(!pflt.status||p.status==pflt.status))
  .sort((a,b)=>{const at=a.booked_for===td?0:1,bt=b.booked_for===td?0:1;if(at!=bt)return at-bt;return String(b.created_at||'').localeCompare(String(a.created_at||''))})}
@@ -287,9 +300,8 @@ function delSection(){const rows=delLog||[];const seen=+localStorage.getItem('da
 function toggleDel(){delOpen=!delOpen;if(delOpen)localStorage.setItem('da_del_seen_ms',String(Date.now()));render()}
 function statusBar(){return Object.keys(ST).map(k=>{const x=ST[k],on=pflt.status==k;return `<button class="stchip" onclick="setFlt('status','${on?'':k}')" style="background:${x.bg};color:${x.fg};${on?'box-shadow:0 0 0 3px #0a3d7c':''}">${stLabel(k)}</button>`}).join('')+(pflt.status?`<button class="stchip" onclick="setFlt('status','')" style="background:#eef2f6;color:#334">✕</button>`:'')}
 function plist(l){const td=today();return l.length?l.map(p=>{const x=totals(p);const s=ST[p.status];const isToday=p.booked_for===td;
- const sel=`<select class="stsel" onclick="event.stopPropagation()" onchange="event.stopPropagation();setStatus('${p.id}',this.value)" style="background:#f1f5f9;color:#2b3a4a;border:1px solid #d5dfe9">
-  ${p.status?'':`<option value="" selected>${t('setStatus')}</option>`}${Object.keys(ST).map(k=>`<option value="${k}" ${p.status==k?'selected':''}>${stLabel(k)}</option>`).join('')}</select>`;
- return `<div class="item${isToday?' todayrow':''}" onclick="openP('${p.id}')"><div class="who"><div class="av" style="background:${s?s.bg:'#8a97a3'};color:${s?s.fg:'#fff'}">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}${p.booked_for?' · '+esc(p.booked_for):''}${isToday?' · '+t('todayChip'):''}${docName(p.doctor_id)?' · '+esc(docName(p.doctor_id)):''}</div></div></div><div style="display:flex;align-items:center;gap:8px">${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}${sel}</div></div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
+ const sel=`<span class="stlab" onclick="event.stopPropagation();openStatus('${p.id}')">${p.status?stLabel(p.status):t('setStatus')}</span>`;
+ return `<div class="item${isToday?' todayrow':''}" onclick="openP('${p.id}')"><div class="who"><div class="av" onclick="event.stopPropagation();openStatus('${p.id}')" style="background:${s?s.bg:'#8a97a3'};color:${s?s.fg:'#fff'};cursor:pointer">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name||'—')}</b><div class="muted">${esc(p.phone)}${p.age?' · '+esc(p.age):''}${p.booked_for?' · '+esc(p.booked_for):''}${isToday?' · '+t('todayChip'):''}${docName(p.doctor_id)?' · '+esc(docName(p.doctor_id)):''}</div></div></div><div style="display:flex;align-items:center;gap:8px">${canPay()&&x.bal>0?`<span class="pill">${t('balance')}: ${x.bal}</span>`:''}${sel}</div></div>`}).join(''):'<div class="muted">'+t('empty')+'</div>'}
 function filt(v){document.getElementById('plist').innerHTML=plist(pfiltered(v))}
 function openP(id){pid=id;newMode=false;selTooth=null;selSurf=null;initDraft();render();if(canSeeClinical())loadX(id)}
 function initDraft(){const p=pid?P(pid):null;draft=p?{name:p.name||'',age:p.age||'',phone:p.phone||'',address:p.address||'',dob:p.dob||'',history:p.history||'',notes:p.notes||'',doctor_id:p.doctor_id||'',booked_for:p.booked_for||''}:null;dirty=false}
