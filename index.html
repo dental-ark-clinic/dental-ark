@@ -232,7 +232,7 @@ const stLabel=k=>ST[k]?t(ST[k].k):'';
 const statusBadge=s=>{const x=ST[s];return x?`<span style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;background:${x.bg};color:${x.fg}">${stLabel(s)}</span>`:''};
 function latestAppt(pid){let best=null;db.appts.forEach(a=>{if(String(a.pid)!=String(pid))return;const k=(a.date||'')+' '+(a.time||'');if(!best||k>best.k)best={a,k}});return best?best.a:null}
 function pEffStatus(p){const a=p?latestAppt(p.id):null;return (a&&ST[a.status])?a.status:((p&&p.status)||'')}
-async function setStatus(id,v){if(!ST[v])return;const a=latestAppt(id);if(a){const prev=a.status;a.status=v;render();const r=await sb.from('appointments').update({status:v}).eq('id',a.id);if(r.error){a.status=prev;fail(r.error);render()}return}
+async function setStatus(id,v){if(!ST[v])return;const sh=P(id);if(sh&&sh._shared)return;const a=latestAppt(id);if(a){const prev=a.status;a.status=v;render();const r=await sb.from('appointments').update({status:v}).eq('id',a.id);if(r.error){a.status=prev;fail(r.error);render()}return}
  const p=P(id);if(!p)return;const prev=p.status;p.status=v;render();const r=await sb.from('patients').update({status:v}).eq('id',id);if(r.error){p.status=prev;fail(r.error);render()}}
 let aMenu=null;
 function openAStatus(id){aMenu=id;render()}
@@ -245,7 +245,7 @@ function aStatusMenu(){if(!aMenu)return '';const a=db.appts.find(x=>x.id==aMenu)
   <div style="margin-top:14px;text-align:end"><button class="b g" onclick="closeAStatus()">${t('back')}</button></div>
  </div></div>`}
 let stMenu=null;
-function openStatus(id){stMenu=id;render()}
+function openStatus(id){const sh=P(id);if(sh&&sh._shared)return;stMenu=id;render()}
 function closeStatus(){stMenu=null;render()}
 function pickStatus(k){const id=stMenu;stMenu=null;if(id)setStatus(id,k);else render()}
 function statusMenu(){if(!stMenu)return '';const p=P(stMenu);if(!p)return '';
@@ -270,7 +270,7 @@ async function loadAll(){
  db.cat=ct;
  db.patients=pt.map(p=>({...p,teeth:p.teeth||{},procs:pr.filter(x=>x.patient_id==p.id),pays:pa.filter(x=>x.patient_id==p.id)}));
  db.appts=ap.map(a=>({...a,pid:a.patient_id,time:(a.time||'').slice(0,5)}));
- if(me.role=='doctor'){try{const {data}=await sb.rpc('shared_patient_headers');(data||[]).forEach(h=>{if(!db.patients.some(x=>x.id==h.id))db.patients.push({id:h.id,name:h.name,phone:h.phone,phone2:h.phone2,dob:h.dob,age:h.age,_shared:true,procs:[],pays:[],teeth:{}})})}catch(e){}}
+ if(me.role=='doctor'){try{const {data}=await sb.rpc('shared_patient_headers');(data||[]).forEach(h=>{if(db.patients.some(x=>x.id==h.id))return;const my=db.appts.filter(a=>a.pid==h.id&&a.doctor_id==me.id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;db.patients.push({id:h.id,name:h.name,phone:h.phone,phone2:h.phone2,dob:h.dob,age:h.age,doctor_id:my?my.doctor_id:null,booked_for:my?my.date:null,booked_time:my?my.time:null,_shared:true,procs:[],pays:[],teeth:{}})})}catch(e){}}
  if(!canSeeClinical()){try{const {data}=await sb.rpc('patient_totals');ptot={};(data||[]).forEach(r=>{ptot[r.patient_id]={tot:+r.total||0,paid:+r.paid||0,bal:+r.balance||0}})}catch(e){ptot={}}}
  if(isOwner())await loadDelLog()}
 async function boot(){
@@ -296,7 +296,7 @@ function render(msg){document.documentElement.lang=lang;document.documentElement
  ['patients','appts','catalog','accounts'].forEach(k=>{const b=document.getElementById('n-'+k);b.innerHTML=IC[k]+'<span>'+t(k)+'</span>';b.className=(view==k&&!pid&&!newMode)?'on':'';if(k=='accounts')b.style.display=canPay()?'':'none';if(k=='catalog')b.style.display=canSeeClinical()?'':'none'});
  document.getElementById('app').innerHTML=(!me?loginView(msg):((pid||newMode)?patientView():view=='patients'?patientsView():view=='appts'?apptsView():view=='catalog'?(canSeeClinical()?catalogView():patientsView()):canPay()?accountsView():patientsView()))+statusMenu()+aStatusMenu()}
 function pfiltered(q){q=(q||'').toLowerCase();const td=today();
- return db.patients.filter(p=>(!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q)||(p.phone2||'').includes(q))&&(!pflt.doc||p.doctor_id==pflt.doc)&&(!pflt.day||p.booked_for==pflt.day)&&(!pflt.status||p.status==pflt.status))
+ return db.patients.filter(p=>(!q||(p.name||'').toLowerCase().includes(q)||(p.phone||'').includes(q)||(p.phone2||'').includes(q))&&(!pflt.doc||p.doctor_id==pflt.doc||p._shared)&&(!pflt.day||p.booked_for==pflt.day)&&(!pflt.status||p.status==pflt.status))
  .sort((a,b)=>{const at=a.booked_for===td?0:1,bt=b.booked_for===td?0:1;if(at!=bt)return at-bt;return String(b.created_at||'').localeCompare(String(a.created_at||''))})}
 function patientsView(q){
  const docSel=(me&&(me.role=='owner'||me.role=='secretary'))?`<select id="fdoc" onchange="setFlt('doc',this.value)"><option value="">${t('allDocs')}</option>${DOCS.map(d=>`<option value="${d.id}" ${pflt.doc==d.id?'selected':''}>${lang=='ar'?d.ar:d.en}</option>`).join('')}</select>`:`<span class="muted" style="align-self:center">${esc(docName(me?me.id:''))}</span>`;
